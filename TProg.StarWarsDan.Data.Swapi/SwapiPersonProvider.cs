@@ -27,14 +27,10 @@ internal sealed class SwapiPersonProvider : IPersonProvider
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SwapiPersonProvider"/> class with a specified <see cref="ISwapiClient"/>.
-    /// This constructor is intended for use in unit tests.
+    /// This constructor is intended for use in unit tests. Nothing is loaded yet; see <see cref="LoadAsync"/>.
     /// </summary>
     /// <param name="swapiClient">The <see cref="ISwapiClient"/> to use for API calls.</param>
-    internal SwapiPersonProvider(ISwapiClient swapiClient)
-    {
-        this.swApiConnection = swapiClient;
-        this.RequestPersons();
-    }
+    internal SwapiPersonProvider(ISwapiClient swapiClient) => this.swApiConnection = swapiClient;
 
     /// <summary>
     /// Occurs when the collection of persons changes.
@@ -67,6 +63,9 @@ internal sealed class SwapiPersonProvider : IPersonProvider
         GC.SuppressFinalize(this);
     }
 
+    /// <inheritdoc cref="IPersonProvider.LoadAsync"/>
+    public async Task LoadAsync() => this.Persons = await this.GetAllPersons();
+
     internal async Task<IEnumerable<Person>> GetAllPersons()
     {
         using HttpResponseMessage response = await this.swApiConnection.GetAsync("people/");
@@ -78,8 +77,6 @@ internal sealed class SwapiPersonProvider : IPersonProvider
 
         return this.ConvertIntoPersonList(deserializedList);
     }
-
-    private async void RequestPersons() => this.Persons = await this.GetAllPersons();
 
     private IEnumerable<Person> ConvertIntoPersonList(JsonResponseMessage? responseMessage)
     {

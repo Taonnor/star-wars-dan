@@ -25,6 +25,12 @@ internal sealed class MainScreenViewModel(IPersonListViewModel personListViewMod
     public IPersonListViewModel PersonListViewModel { get; } = personListViewModel;
 
     /// <summary>
+    /// Loads the data the main screen shows.
+    /// </summary>
+    /// <returns>A task that completes when the data is loaded.</returns>
+    public Task LoadAsync() => this.PersonListViewModel.LoadAsync();
+
+    /// <summary>
     /// Releases unmanaged and - optionally - managed resources.
     /// </summary>
     /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only

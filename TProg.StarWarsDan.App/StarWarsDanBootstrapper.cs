@@ -86,6 +86,9 @@ internal sealed class StarWarsDanBootstrapper : BootstrapperBase
 
             this.mainWindowView.ContentRendered += this.MainWindowView_ContentRendered;
             this.mainWindowView.Show();
+
+            // After showing the window, so that it appears at once and fills when SWAPI has answered
+            await mainScreenViewModel.LoadAsync();
         }
         catch (Exception ex)
         {
