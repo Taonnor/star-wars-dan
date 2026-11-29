@@ -16,4 +16,10 @@ public interface IPersonProvider : IDisposable
     /// Occurs when the collection of Person objects changes.
     /// </summary>
     event Action PersonsChanged;
+
+    /// <summary>
+    /// Loads the Person objects and raises <see cref="PersonsChanged"/> when they differ from the current ones.
+    /// </summary>
+    /// <returns>A task that completes when the Person objects are loaded.</returns>
+    Task LoadAsync();
 }

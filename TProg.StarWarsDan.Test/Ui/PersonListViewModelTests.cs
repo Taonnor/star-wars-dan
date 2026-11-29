@@ -78,4 +78,14 @@ public class PersonListViewModelTests
         this.viewModel.Persons = persons;
         Assert.That(this.viewModel.MaleFemaleRatio, Is.EqualTo("1:2"));
     }
+
+    [Test]
+    public async Task LoadAsync_LoadsThroughProvider()
+    {
+        _ = this.mockPersonProvider.Setup(p => p.LoadAsync()).Returns(Task.CompletedTask);
+
+        await this.viewModel.LoadAsync();
+
+        this.mockPersonProvider.Verify(p => p.LoadAsync(), Times.Once);
+    }
 }

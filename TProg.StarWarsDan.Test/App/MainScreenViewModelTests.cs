@@ -28,6 +28,16 @@ public class MainScreenViewModelTests
         this.mockPersonListViewModel.Verify(m => m.Dispose(), Times.Once);
     }
 
+    [Test]
+    public async Task LoadAsync_ShouldLoadPersonListViewModel()
+    {
+        _ = this.mockPersonListViewModel.Setup(m => m.LoadAsync()).Returns(Task.CompletedTask);
+
+        await this.viewModel.LoadAsync();
+
+        this.mockPersonListViewModel.Verify(m => m.LoadAsync(), Times.Once);
+    }
+
     [TearDown]
     public void TearDown() => this.viewModel.Dispose();
 }

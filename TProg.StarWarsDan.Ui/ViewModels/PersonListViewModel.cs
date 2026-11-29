@@ -130,6 +130,10 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         }
     }
 
+    /// <inheritdoc cref="IPersonListViewModel.LoadAsync"/>
+    /// <remarks>The list is updated through <see cref="IPersonProvider.PersonsChanged"/>.</remarks>
+    public Task LoadAsync() => this.personProvider.LoadAsync();
+
     /// <summary>
     /// Releases the resources used by the <see cref="PersonListViewModel"/> class.
     /// </summary>

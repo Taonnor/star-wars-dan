@@ -7,4 +7,9 @@ namespace TProg.StarWarsDan.Ui.Api;
 /// </summary>
 public interface IPersonListViewModel : IViewModelBase
 {
+    /// <summary>
+    /// Loads the persons the list shows.
+    /// </summary>
+    /// <returns>A task that completes when the persons are loaded.</returns>
+    Task LoadAsync();
 }

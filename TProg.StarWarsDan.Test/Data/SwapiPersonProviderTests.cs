@@ -59,4 +59,51 @@ public class SwapiPersonProviderTests
 
         swapiPersonProvider.Dispose();
     }
+
+    [Test]
+    public void Constructor_DoesNotLoad()
+    {
+        // Arrange
+        Mock<ISwapiClient> mockSwapiClient = new();
+
+        // Act
+        using SwapiPersonProvider swapiPersonProvider = new(mockSwapiClient.Object);
+
+        // Assert
+        mockSwapiClient.Verify(client => client.GetAsync(It.IsAny<string>()), Times.Never);
+        Assert.That(swapiPersonProvider.Persons, Is.Empty);
+    }
+
+    [Test]
+    public async Task LoadAsync_SetsPersonsAndRaisesPersonsChanged()
+    {
+        // Arrange
+        Mock<ISwapiClient> mockSwapiClient = new();
+
+        JsonResponseMessage jsonResponse = new()
+        {
+            results =
+            [
+                new JsonResponsePerson { name = "Leia Organa", height = "150", mass = "49", birth_year = "19BBY", gender = "female" }
+            ]
+        };
+
+        _ = mockSwapiClient.Setup(client => client.GetAsync("people/"))
+            .ReturnsAsync(() => new()
+            {
+                StatusCode = HttpStatusCode.OK,
+                Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(jsonResponse))
+            });
+
+        using SwapiPersonProvider swapiPersonProvider = new(mockSwapiClient.Object);
+        int changedCount = 0;
+        swapiPersonProvider.PersonsChanged += () => changedCount++;
+
+        // Act
+        await swapiPersonProvider.LoadAsync();
+
+        // Assert
+        Assert.That(changedCount, Is.EqualTo(1));
+        Assert.That(swapiPersonProvider.Persons.Select(p => p.Name), Is.EqualTo(new[] { "Leia Organa" }));
+    }
 }
