@@ -1,0 +1,101 @@
+name: Security review
+
+# Reports every NuGet package with a known vulnerability as an issue labelled
+# "dringend" - why, and why on a schedule although every restore audits as
+# well: AD-32 in Documentation/Architecture/09-architecture-decisions.md of
+# tprog-framework. A review, not a check: it runs on a schedule and cannot
+# block anything.
+#
+# Copy of the template in the workspace kit
+# (.claude/workspace/vorlagen/sicherheits-nachschau/). Change it there; the
+# weekly workspace checks report a copy that differs.
+
+on:
+  schedule:
+    # Early on Mondays, together with the LTS review and the workspace checks.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  pakete:
+
+    # The projects target Windows; restore them where the CI builds them.
+    runs-on: windows-latest
+
+    # An unreachable package source can make the listing retry for a long
+    # time instead of failing. A timed-out run is red, never a finding.
+    timeout-minutes: 20
+
+    # Only this job may create issues; it writes nothing else.
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+
+    # Audit off: under TreatWarningsAsErrors a vulnerable package would stop
+    # the restore before the script below can report it.
+    - name: Restore
+      run: dotnet restore -p:NuGetAudit=false
+
+    - name: List vulnerable packages
+      id: nachschau
+      shell: pwsh
+      run: |
+        $befunde = & ./.github/scripts/sicherheit-faellig.ps1
+        $rc = $LASTEXITCODE
+        switch ($rc) {
+          0 { exit 0 }
+          1 {
+            $datei = Join-Path $env:RUNNER_TEMP 'befunde.txt'
+            Set-Content -LiteralPath $datei -Value $befunde -Encoding utf8NoBOM
+            "datei=$datei" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8NoBOM
+            exit 0
+          }
+          default { exit $rc }
+        }
+
+    # One issue per package and version. If an issue labelled "dringend"
+    # with exactly this title is already open, no second one is created.
+    - name: Create issues
+      if: ${{ steps.nachschau.outputs.datei != '' }}
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BEFUNDE: ${{ steps.nachschau.outputs.datei }}
+      run: |
+        $offen = @(gh issue list --repo $env:GITHUB_REPOSITORY --state open --label dringend --limit 200 --json title --jq '.[].title')
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $zeilen = @(Get-Content -LiteralPath $env:BEFUNDE)
+        foreach ($zeile in $zeilen) {
+          $titel, $links = $zeile -split "`t", 2
+          if ($offen -ccontains $titel) {
+            "Schon offen: $titel"
+            continue
+          }
+          $liste = ($links -split ' ' | ForEach-Object { "- $_" }) -join "`n"
+          $text = @(
+            "Ein NuGet-Paket dieses Repos hat eine bekannte Sicherheitsluecke:"
+            ''
+            $liste
+            ''
+            'Was zu tun ist: `dotnet nuget why <paket>` zeigt, welches Paket es mitbringt. Das Paket - oder, wenn es transitiv kommt, das Paket, das es mitbringt - auf eine Version ohne Luecke anheben; geht das nicht, das transitive Paket als direkte Referenz in der behobenen Version aufnehmen. Entscheidung und Ablauf: AD-32 in `Documentation/Architecture/09-architecture-decisions.md` von tprog-framework.'
+            ''
+            'Angelegt vom Workflow `sicherheits-nachschau.yml`.'
+          ) -join "`n"
+          gh issue create --repo $env:GITHUB_REPOSITORY --title $titel --label dringend --body $text
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+        }
+        Write-Output "::notice::$($zeilen.Count) Paket(e) mit bekannter Sicherheitsluecke gemeldet."
+        exit 0
