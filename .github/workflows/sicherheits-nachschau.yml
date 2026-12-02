@@ -1,18 +1,17 @@
 name: Security review
 
 # Reports every NuGet package with a known vulnerability as an issue labelled
-# "dringend" - why, and why on a schedule although every restore audits as
-# well: AD-32 in Documentation/Architecture/09-architecture-decisions.md of
-# tprog-framework. A review, not a check: it runs on a schedule and cannot
-# block anything.
+# "dringend". The restore of the CI audits the packages as well, but only when
+# someone pushes; this review runs on a schedule, so a vulnerability that
+# becomes known later is reported in a repository without commits too. A
+# review, not a check: it cannot block anything.
 #
-# Copy of the template in the workspace kit
-# (.claude/workspace/vorlagen/sicherheits-nachschau/). Change it there; the
-# weekly workspace checks report a copy that differs.
+# This file is a copy of a template that is maintained outside this
+# repository. Do not change the copy; a copy that differs is reported.
 
 on:
   schedule:
-    # Early on Mondays, together with the LTS review and the workspace checks.
+    # Early on Mondays, so that a finding is there at the start of the week.
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
@@ -36,8 +35,12 @@ jobs:
       issues: write
 
     steps:
+    # No step pushes; the token need not stay in the checkout while packages
+    # are restored.
     - name: Checkout
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: Install .NET
       uses: actions/setup-dotnet@v6
@@ -66,8 +69,10 @@ jobs:
           default { exit $rc }
         }
 
-    # One issue per package and version. If an issue labelled "dringend"
-    # with exactly this title is already open, no second one is created.
+    # One issue per package and version; the severity goes into the text, not
+    # the title, so a changed severity does not open a second issue. If an
+    # issue labelled "dringend" with exactly this title is already open, no
+    # second one is created.
     - name: Create issues
       if: ${{ steps.nachschau.outputs.datei != '' }}
       shell: pwsh
@@ -79,18 +84,18 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit 1 }
         $zeilen = @(Get-Content -LiteralPath $env:BEFUNDE)
         foreach ($zeile in $zeilen) {
-          $titel, $links = $zeile -split "`t", 2
+          $titel, $schwere, $links = $zeile -split "`t", 3
           if ($offen -ccontains $titel) {
             "Schon offen: $titel"
             continue
           }
           $liste = ($links -split ' ' | ForEach-Object { "- $_" }) -join "`n"
           $text = @(
-            "Ein NuGet-Paket dieses Repos hat eine bekannte Sicherheitsluecke:"
+            "Ein NuGet-Paket dieses Repos hat eine bekannte Sicherheitsluecke (Schwere: $schwere):"
             ''
             $liste
             ''
-            'Was zu tun ist: `dotnet nuget why <paket>` zeigt, welches Paket es mitbringt. Das Paket - oder, wenn es transitiv kommt, das Paket, das es mitbringt - auf eine Version ohne Luecke anheben; geht das nicht, das transitive Paket als direkte Referenz in der behobenen Version aufnehmen. Entscheidung und Ablauf: AD-32 in `Documentation/Architecture/09-architecture-decisions.md` von tprog-framework.'
+            'Was zu tun ist: `dotnet nuget why <paket>` zeigt, welches Paket es mitbringt. Das Paket - oder, wenn es transitiv kommt, das Paket, das es mitbringt - auf eine Version ohne Luecke anheben; geht das nicht, das transitive Paket als direkte Referenz in der behobenen Version aufnehmen.'
             ''
             'Angelegt vom Workflow `sicherheits-nachschau.yml`.'
           ) -join "`n"

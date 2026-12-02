@@ -1,22 +1,22 @@
 #
 # Lists the NuGet packages of this repository - direct and transitive - that
-# have a known vulnerability. Why this runs on a schedule although every
-# restore audits as well: AD-32 in Documentation/Architecture/09-architecture-decisions.md
-# of tprog-framework.
+# have a known vulnerability. The restore of the CI audits them as well, but
+# only when someone pushes; this script runs on a schedule, so a vulnerability
+# that becomes known later is reported in a repository without commits too.
 #
-# Copy of the template in the workspace kit
-# (.claude/workspace/vorlagen/sicherheits-nachschau/). Change it there; the
-# weekly workspace checks report a copy that differs.
+# This file is a copy of a template that is maintained outside this
+# repository. Do not change the copy; a copy that differs is reported.
 #
 # Expects a restored repository (dotnet restore) in the current directory.
 #
 # Exit 0: no finding. Exit 1: findings; stdout carries one line per package and
-# version: the issue title, a tab, the advisory links separated by spaces.
-# Exit 2: listing failed or its output is unexpected - never a finding.
+# version: the issue title, a tab, the severity, a tab, the advisory links
+# separated by spaces. Exit 2: listing failed or its output is unexpected -
+# never a finding.
 #
 # Usage:  sicherheit-faellig.ps1 [-Datei <file>]
 #         -Datei replaces the call to dotnet list package with its saved JSON
-#         output (for tests).
+#         output, to try the script by hand.
 
 param(
     [string] $Datei
@@ -50,9 +50,11 @@ if ($Datei) {
     $json = Get-Content -LiteralPath $Datei -Raw
 }
 else {
-    # With --format json an unreachable source ends in a non-zero exit code;
-    # the plain text output would retry for minutes instead.
-    $json = (& dotnet list package --vulnerable --include-transitive --format json) -join "`n"
+    # --no-restore: without it the command restores again, this time with the
+    # audit, and under TreatWarningsAsErrors that fails exactly when a package
+    # is vulnerable. With --format json an unreachable source ends in a
+    # non-zero exit code; the plain text output would retry instead.
+    $json = (& dotnet list package --vulnerable --include-transitive --format json --no-restore) -join "`n"
     if ($LASTEXITCODE -ne 0) {
         Scheitern "dotnet list package scheiterte (Exit $LASTEXITCODE)"
     }
@@ -80,7 +82,8 @@ if (Hat $daten 'problems') {
 }
 
 # The text ends up in an issue title and body. Anything outside these shapes
-# is not what NuGet delivers and is rejected rather than escaped.
+# is not what NuGet delivers and is rejected rather than escaped. \z, not $:
+# in .NET $ also matches before a final line break.
 $rang = @{ 'Low' = 1; 'Moderate' = 2; 'High' = 3; 'Critical' = 4 }
 $befunde = @{}
 
@@ -96,12 +99,12 @@ foreach ($projekt in @($daten.projects)) {
             }
         }
         foreach ($paket in $pakete) {
-            if (-not (Hat $paket 'vulnerabilities')) {
+            if (-not (Hat $paket 'vulnerabilities') -or @($paket.vulnerabilities).Count -eq 0) {
                 continue
             }
             $id = $paket.id
             $version = $paket.resolvedVersion
-            if ($id -notmatch '^[A-Za-z0-9._-]+$' -or $version -notmatch '^[A-Za-z0-9.+-]+$') {
+            if ($id -cnotmatch '^[A-Za-z0-9._-]+\z' -or $version -cnotmatch '^[A-Za-z0-9.+-]+\z') {
                 Scheitern "unerwarteter Paketname oder Version: $id $version"
             }
             $schluessel = "$id $version"
@@ -114,7 +117,7 @@ foreach ($projekt in @($daten.projects)) {
                 if (-not $rang.ContainsKey($schwere)) {
                     Scheitern "unerwartete Schwere bei ${schluessel}: $schwere"
                 }
-                if ($link -notmatch '^https://[A-Za-z0-9./_?=&%#:-]+$') {
+                if ($link -cnotmatch '^https://[A-Za-z0-9./_?=&%#:-]+\z') {
                     Scheitern "unerwarteter Advisory-Link bei ${schluessel}: $link"
                 }
                 $eintrag = $befunde[$schluessel]
@@ -135,6 +138,6 @@ if ($befunde.Count -eq 0) {
 [Console]::Error.WriteLine("${name}: $($befunde.Count) Paket(e) mit bekannter Sicherheitsluecke")
 foreach ($schluessel in ($befunde.Keys | Sort-Object)) {
     $eintrag = $befunde[$schluessel]
-    "Sicherheitsluecke: $schluessel ($($eintrag.Schwere))`t$($eintrag.Links -join ' ')"
+    "Sicherheitsluecke: $schluessel`t$($eintrag.Schwere)`t$($eintrag.Links -join ' ')"
 }
 exit 1
