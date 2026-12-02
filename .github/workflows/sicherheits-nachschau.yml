@@ -72,7 +72,9 @@ jobs:
     # One issue per package and version; the severity goes into the text, not
     # the title, so a changed severity does not open a second issue. If an
     # issue labelled "dringend" with exactly this title is already open, no
-    # second one is created.
+    # second one is created. The label is filtered here, not with --label:
+    # that option goes through the search index, which can miss an issue
+    # opened minutes ago.
     - name: Create issues
       if: ${{ steps.nachschau.outputs.datei != '' }}
       shell: pwsh
@@ -80,7 +82,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         BEFUNDE: ${{ steps.nachschau.outputs.datei }}
       run: |
-        $offen = @(gh issue list --repo $env:GITHUB_REPOSITORY --state open --label dringend --limit 200 --json title --jq '.[].title')
+        $offen = @(gh issue list --repo $env:GITHUB_REPOSITORY --state open --limit 1000 --json title,labels --jq '.[] | select(any(.labels[]; .name == "dringend")) | .title')
         if ($LASTEXITCODE -ne 0) { exit 1 }
         $zeilen = @(Get-Content -LiteralPath $env:BEFUNDE)
         foreach ($zeile in $zeilen) {
