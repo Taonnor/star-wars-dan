@@ -9,7 +9,7 @@ using TProg.Framework.Wpf.Errors;
 namespace TProg.StarWarsDan.App;
 
 /// <summary>
-/// Interaction logic for App.xaml
+/// The WPF application: starts the bootstrapper on start-up and stops it on exit.
 /// </summary>
 public partial class App : Application
 {
@@ -19,7 +19,7 @@ public partial class App : Application
     private readonly ErrorReporter errorReporter;
 
     /// <summary>
-    ///     The booting class; <c>null</c> as long as it is not built, or if building it failed
+    ///     The booting class; <c>null</c> as long as it is not built, or if building it failed.
     /// </summary>
     private StarWarsDanBootstrapper? bootstrapper;
 

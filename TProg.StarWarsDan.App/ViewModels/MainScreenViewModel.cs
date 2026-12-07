@@ -10,7 +10,7 @@ using TProg.StarWarsDan.Ui.Api;
 namespace TProg.StarWarsDan.App.ViewModels;
 
 /// <summary>
-/// Represents the the view model for main screen
+/// Represents the view model for the main screen.
 /// </summary>
 /// <seealso cref="ViewModelBase" />
 /// <remarks>

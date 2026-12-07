@@ -7,7 +7,7 @@ using System.Windows.Controls;
 namespace TProg.StarWarsDan.Ui.Views;
 
 /// <summary>
-/// Interaction logic for PersonListView.xaml
+/// The list of persons together with their key figures.
 /// </summary>
 public partial class PersonListView : UserControl
 {

@@ -7,7 +7,7 @@ using System.Windows.Controls;
 namespace TProg.StarWarsDan.App.Views;
 
 /// <summary>
-/// Interaction logic for MainScreenView.xaml
+/// The main screen, which shows the person list.
 /// </summary>
 public partial class MainScreenView : UserControl
 {
