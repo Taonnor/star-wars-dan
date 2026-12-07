@@ -3,8 +3,8 @@ name: Nightly
 # Runs the tests of dotnet-desktop.yml once a night, on main. A pull request
 # only restores, checks the whitespace and builds; testing every push would use
 # up the Actions minutes of a private repository long before the month ends.
-# A night without a new commit on main tests nothing. A red night opens an
-# issue labelled "dringend".
+# A night without a new commit on main since the last green night tests
+# nothing. A red night opens an issue labelled "dringend".
 #
 # This file is a copy of a template that is maintained outside this
 # repository. Do not change the copy; a copy that differs is reported.
@@ -32,9 +32,11 @@ jobs:
       testen: ${{ steps.vergleich.outputs.testen }}
 
     steps:
-    # The run before this one, whatever started it, carries the commit that was
-    # last looked at. A run started by hand always tests.
-    - name: Compare with the run before
+    # The last green run, whatever started it, carries the commit that was last
+    # tested green; a night that skipped ends green on the same commit. After a
+    # red or cancelled run the next night tests again. A run started by hand
+    # always tests.
+    - name: Compare with the last green run
       id: vergleich
       env:
         GH_TOKEN: ${{ github.token }}
@@ -43,10 +45,10 @@ jobs:
           echo 'testen=true' >> "$GITHUB_OUTPUT"
           exit 0
         fi
-        vorher=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?branch=main&per_page=5" \
-          --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)][0].head_sha // \"\"")
+        vorher=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?branch=main&per_page=20" \
+          --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .conclusion == \"success\")][0].head_sha // \"\"")
         if [ "$vorher" = "$GITHUB_SHA" ]; then
-          echo "Seit dem letzten Lauf keine Aenderung auf main ($GITHUB_SHA)."
+          echo "Seit dem letzten gruenen Lauf keine Aenderung auf main ($GITHUB_SHA)."
           echo 'testen=false' >> "$GITHUB_OUTPUT"
         else
           echo 'testen=true' >> "$GITHUB_OUTPUT"
