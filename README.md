@@ -10,6 +10,15 @@ Der Datenzugriff ist hinter einer Abstraktion gekapselt: Die konkrete SWAPI-Anbi
 gegen eine andere Quelle austauschen, ohne die übrigen Projekte anzufassen. Die Anwendung baut auf
 `tprog-framework` auf, das die MVVM-Grundlage, die Fenster-Shell und die Dialoge beisteuert.
 
+## Dokumentation
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Product Brief](Documentation/Product/README.md) | Wozu die Anwendung da ist; die Quelle der Requirements |
+| [Requirements](Documentation/Requirements/README.md) | Was die Anwendung kann, aus Sicht des Anwenders als Gherkin-Szenarien |
+| [Architektur](Documentation/Architecture/README.md) | arc42: Ziele, Randbedingungen, Struktur, Laufzeitverhalten, Entscheidungen, Qualität, bekannte Risiken |
+| [Testkonzept](Documentation/Testing/README.md) | Wie getestet wird und was kein Test abdeckt |
+
 ## Projekte
 
 | Projekt | Inhalt |
