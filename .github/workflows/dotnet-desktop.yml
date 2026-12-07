@@ -12,10 +12,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to a pull request supersedes the run in progress. A run on main is never cancelled:
-# the check after a merge waits for it.
+# A newer push to a pull request supersedes the run in progress. Every other run has a group of its own, so a
+# run on main is never cancelled or replaced: the check after a merge waits for it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
