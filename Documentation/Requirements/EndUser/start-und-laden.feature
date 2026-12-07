@@ -31,7 +31,7 @@ Funktionalität: Die Anwendung starten und die Personen laden
     Und die Datenquelle hat noch nicht geantwortet
     Dann ist die Liste leer
     Und die Kopfzeile zeigt für Größe und Geburtsjahr jeweils 0
-    Und das Verhältnis weiblich / männlich hat keinen Wert
+    Und die Angabe zum Verhältnis weiblich / männlich fehlt samt Beschriftung
     # Aus dem Code abgeleitet, am Bildschirm nicht geprüft: Solange die Liste leer ist, werden die Kennzahlen nicht berechnet
 
   @wie-implementiert @einschraenkung

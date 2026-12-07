@@ -53,6 +53,7 @@ Funktionalität: Eine Person bearbeiten
   Szenario: Eine leere Größe wird zu 0
     Wenn ich das Feld Größe leere und "OK" wähle
     Dann gilt für die Person die Größe 0
+    # Aus dem Code abgeleitet, am Bildschirm nicht geprüft: Ein geleertes Feld wird zu keinem Wert, und die Person übernimmt dann 0
 
   Szenario: Mit "Abbrechen" ändert sich nichts
     Wenn ich Werte ändere und "Abbrechen" wähle
