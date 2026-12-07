@@ -1,5 +1,5 @@
 ﻿// <copyright file="IPersonListViewModel.cs" company="TProg">
-//       2026 All rights reserved.
+//       2026 Licensed under the MIT License.
 // </copyright>
 
 using TProg.Framework.Mvvm.Api;

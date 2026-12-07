@@ -1,5 +1,5 @@
 ﻿// <copyright file="PersonListViewModelTests.cs" company="TProg">
-//       2026 All rights reserved.
+//       2026 Licensed under the MIT License.
 // </copyright>
 
 using Moq;

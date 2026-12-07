@@ -1,5 +1,5 @@
 ﻿// <copyright file="Person.cs" company="TProg">
-//       2026 All rights reserved.
+//       2026 Licensed under the MIT License.
 // </copyright>
 
 namespace TProg.StarWarsDan.Domain;
