@@ -1,6 +1,6 @@
 # Star Wars Dan
 
-[![.NET Desktop](https://github.com/Taonnor/star-wars-dan/actions/workflows/dotnet-desktop.yml/badge.svg)](https://github.com/Taonnor/star-wars-dan/actions/workflows/dotnet-desktop.yml)
+[![Nightly](https://github.com/Taonnor/star-wars-dan/actions/workflows/nightly.yml/badge.svg)](https://github.com/Taonnor/star-wars-dan/actions/workflows/nightly.yml)
 
 Eine WPF-Anwendung, die Personendaten aus dem Star-Wars-Universum über die öffentliche SWAPI
 abruft, in einer Liste anzeigt und zum Bearbeiten in einem Dialog öffnet. Sie ist als
@@ -31,7 +31,8 @@ dotnet test -c Debug --no-build
 ```
 
 Eine Windows-Maschine ist erforderlich, weil die Anwendung auf WPF aufsetzt. Dieselben Schritte
-laufen in der CI in `Release`; `Debug` prüft der lokale Build. Ändert ein Push oder Pull Request
+laufen in der CI in `Release`; `Debug` prüft der lokale Build. Ein Pull Request baut nur, getestet wird
+einmal je Nacht auf `main` (`.github/workflows/nightly.yml`, Framework-AD-38). Ändert ein Pull Request
 nur Markdown, läuft die CI nicht. Die CI prüft zusätzlich vor dem Restore, dass jedes Testprojekt in der Solution liegt, und
 wird rot, wenn ein Testlauf null Tests ergibt. Ein neues Testprojekt braucht dafür
 `<IsTestProject>true</IsTestProject>` in seiner `.csproj`.
