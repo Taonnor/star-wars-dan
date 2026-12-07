@@ -37,16 +37,13 @@ public class SwapiPersonProviderTests
         };
 
         _ = mockSwapiClient.Setup(client => client.GetAsync("people/"))
-            .ReturnsAsync(() =>
+            .ReturnsAsync(() => new()
             {
-                return new()
-                {
-                    StatusCode = HttpStatusCode.OK,
-                    Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(jsonResponse))
-                };
+                StatusCode = HttpStatusCode.OK,
+                Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(jsonResponse))
             });
 
-        SwapiPersonProvider swapiPersonProvider = new(mockSwapiClient.Object);
+        using SwapiPersonProvider swapiPersonProvider = new(mockSwapiClient.Object);
 
         // Act
         IEnumerable<Person> persons = await swapiPersonProvider.GetAllPersons();
@@ -60,8 +57,6 @@ public class SwapiPersonProviderTests
         Assert.That(personsList[0].Mass, Is.EqualTo(77d));
         Assert.That(personsList[0].BirthYear, Is.EqualTo("19BBY"));
         Assert.That(personsList[0].Gender, Is.EqualTo(Gender.Male));
-
-        swapiPersonProvider.Dispose();
     }
 
     [Test]
