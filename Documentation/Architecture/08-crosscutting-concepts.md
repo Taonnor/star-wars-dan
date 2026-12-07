@@ -20,12 +20,13 @@ passed on but not applied (`MefInitialization.GetAssemblyCatalog`). Services of 
 export of type … expected"); that happens in `App.OnStartup`, outside the `try`/`catch` of
 `OnStarted`. A missing framework service is requested through `GetExportedValue`, which throws an
 exception instead of returning `null`; the `?? throw new InvalidOperationException(…)` branches of the
-bootstrapper are therefore practically never reached (known as issue tprog-framework#106).
+bootstrapper are therefore practically never reached (a known issue of the framework).
 
 ## 8.3 Error Handling
 
 * An `ErrorReporter` of the framework is created first and listens to unhandled exceptions during the
-  whole life of the application. From `OnStarted` on it shows errors in the look of the application.
+  whole life of the application. From the call of `UseDialogService` in `OnStarted` on, after the splash screen
+  and the application resources, it shows errors in the look of the application; before that, a plain message box.
 * Errors in start-up and in showing the window end with a message and `Shutdown(-1)`.
 * At shutdown a plain `MessageBox` is used, because the container is released right after.
 * There is **no logging**.
@@ -59,7 +60,8 @@ in this repository.
 
 ## 8.7 Testability
 
-Interfaces for every collaborator, `internal sealed` implementations, `InternalsVisibleTo` for the test
+Interfaces for injected collaborators (`PersonListViewModel` creates its dialog view model itself, and the
+MEF constructor of `SwapiPersonProvider` creates its `SwapiClient`; the tests reach that through an `internal` constructor), `internal sealed` implementations, `InternalsVisibleTo` for the test
 project (set only by `App`, `Ui` and `Data.Swapi`), Moq doubles. The bootstrapper and `App` are not reachable by a test; see
 [chapter 10.3](10-quality-requirements.md#103-actual-test-coverage).
 

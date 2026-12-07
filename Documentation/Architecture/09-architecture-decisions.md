@@ -272,7 +272,7 @@ described.
 
 * The compiler enforces the direction through the project references.
 * `Domain`, `Data.Api` and `Data.Swapi` are platform neutral; WPF stays in `App` and `Ui`.
-* The cost: five production projects for one window and one dialog, and `App` is not free of
+* The cost: a production project per layer for one window and one dialog, and `App` is not free of
   `Data.Swapi` ([AD-01](#ad-01--data-access-sits-behind-ipersonprovider), `R-13`).
 
 **Alternatives considered.** Not recorded. Reconstructed, not found in the repository: one project with

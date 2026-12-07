@@ -18,7 +18,7 @@ graph LR
     exch --> e1["The user interface does not<br/>know the SWAPI"]
     exch --> e2["Exchange touches one project"]
 
-    test --> t1["Collaborators are<br/>interfaces"]
+    test --> t1["Injected collaborators<br/>are interfaces"]
     test --> t2["Internals are visible<br/>to the tests"]
 
     early --> f1["Warnings fail the build"]

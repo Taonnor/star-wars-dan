@@ -30,7 +30,7 @@ Domain  <-  Data.Api  <-  Data.Swapi
 * **Exchangeable data source.** `PersonListViewModel` receives an `IPersonProvider`; MEF supplies the
   implementation that is exported in the application folder. Met for the user interface, not for the
   build: `App` and `Test` reference `Data.Swapi` directly (`R-13`).
-* **Testability.** Collaborators are interfaces, implementations are `internal sealed`, and the
+* **Testability.** Injected collaborators are interfaces, implementations are `internal sealed`, and the
   projects `App`, `Ui` and `Data.Swapi` give `InternalsVisibleToAttribute` to the test project. Mocks replace
   `ISwapiClient`, `IPersonProvider`, `IDialogService` and `IPersonListViewModel`.
 * **Early detection of errors.** Warnings fail the build, the analyzers run everywhere, the CI refuses

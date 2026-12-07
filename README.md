@@ -18,6 +18,7 @@ gegen eine andere Quelle austauschen, ohne die übrigen Projekte anzufassen. Die
 | [Requirements](Documentation/Requirements/README.md) | Was die Anwendung kann, aus Sicht des Anwenders als Gherkin-Szenarien |
 | [Architektur](Documentation/Architecture/README.md) | arc42: Ziele, Randbedingungen, Struktur, Laufzeitverhalten, Entscheidungen, Qualität, bekannte Risiken |
 | [Testkonzept](Documentation/Testing/README.md) | Wie getestet wird und was kein Test abdeckt |
+| [Bekannte Einschränkungen](Documentation/Architecture/11-technical-risks-and-technical-debt.md) | Das Register nennt sie mit Fundstelle und Schweregrad; hier steht bewusst keine Auswahl |
 
 ## Projekte
 

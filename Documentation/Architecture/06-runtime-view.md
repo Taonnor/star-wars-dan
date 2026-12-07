@@ -73,7 +73,7 @@ cancel; its values are reloaded only when the selection changes (`R-04`).
 * **Failure in `OnStarted`** (a missing framework service, an unreachable SWAPI, an HTTP error; a
   missing part is not among them, see 6.1): the message
   "Beim Starten der Anwendung ist ein Fehler aufgetreten: …" is shown through the `ErrorReporter`. The
-  shutdown mode is set to `OnExplicitShutdown` first, because even if no main window is open yet,
+  shutdown mode is set to `OnExplicitShutdown` first, because if no main window is open yet,
   closing the message would end the process with exit code 0; then `Shutdown(-1)`. Whether the main
   window is open depends on where the error arose: an error in `LoadAsync` (an unreachable SWAPI, an
   HTTP error) occurs after `Show()`, so the window is already visible and whether the splash screen is

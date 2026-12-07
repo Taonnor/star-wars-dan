@@ -13,7 +13,7 @@ Funktionalität: Fehler erfahren und die Anwendung beenden
     Dann sehe ich die Meldung "Beim Starten der Anwendung ist ein Fehler aufgetreten: " mit dem Grund
     Und die Anwendung beendet sich erst, nachdem ich die Meldung geschlossen habe
     Und sie beendet sich mit dem Fehlercode -1
-    # Begründung: Auch wenn noch kein Hauptfenster offen ist, würde das Schließen der Meldung die Anwendung sonst mit dem Code 0, also scheinbar fehlerfrei, beenden
+    # Begründung: Wenn noch kein Hauptfenster offen ist, würde das Schließen der Meldung die Anwendung sonst mit dem Code 0, also scheinbar fehlerfrei, beenden
 
   @wie-implementiert
   Szenario: Beim Ladefehler ist das Hauptfenster schon zu sehen

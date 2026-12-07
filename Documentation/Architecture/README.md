@@ -18,7 +18,7 @@ names there, no user expectations here. How the tests relate to the scenarios is
 | 6 | [Runtime View](06-runtime-view.md) | Start and loading, editing, failure and shutdown |
 | 7 | [Deployment View](07-deployment-view.md) | Build, delivery, the two workflows |
 | 8 | [Cross-cutting Concepts](08-crosscutting-concepts.md) | Composition, error handling, threading, resources, user interface |
-| 9 | [Architecture Decisions](09-architecture-decisions.md) | AD-01 to AD-14 with context, consequences and alternatives |
+| 9 | [Architecture Decisions](09-architecture-decisions.md) | The decisions (`AD-xx`) with context, consequences and alternatives |
 | 10 | [Quality Requirements](10-quality-requirements.md) | Quality tree, scenarios with an honest status, actual test coverage |
 | 11 | [Technical Risks and Technical Debt](11-technical-risks-and-technical-debt.md) | Concrete findings, each with a location |
 | 12 | [Glossary](12-glossary.md) | Terms of this system |
@@ -57,7 +57,9 @@ graph TB
 
     app --> ui
     app --> swapi
+    app --> dapi
     ui --> dapi
+    ui --> dom
     swapi --> dapi
     dapi --> dom
     swapi --> ext

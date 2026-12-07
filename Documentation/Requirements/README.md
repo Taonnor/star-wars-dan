@@ -61,8 +61,8 @@ nicht, weil es keine Rückverfolgung bis zu einem Test gibt (siehe Status).
 
 Einzelnes Verhalten — die Schaltflächen des Dialogs, die Fehlermeldung eines nicht behandelten
 Fehlers — liefert das Framework, auf dem die Anwendung aufbaut, nicht dieses Repo. Das Szenario
-beschreibt es trotzdem, weil der Anwender es hier erlebt, und trägt einen Kommentar `# Herkunft:`
-mit dem Link auf die Anforderungen des Frameworks.
+beschreibt es trotzdem, weil der Anwender es hier erlebt, und trägt einen Kommentar `# Herkunft:`,
+der die Anforderungen des Frameworks nennt.
 
 ## Status
 
