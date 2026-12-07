@@ -26,8 +26,8 @@ gegen eine andere Quelle austauschen, ohne die übrigen Projekte anzufassen. Die
 ```
 dotnet restore
 dotnet format whitespace TProg.StarWarsDan.sln --verify-no-changes
-dotnet build -c Release --no-restore
-dotnet test -c Release --no-build
+dotnet build -c Debug --no-restore
+dotnet test -c Debug --no-build
 ```
 
 Eine Windows-Maschine ist erforderlich, weil die Anwendung auf WPF aufsetzt. Dieselben Schritte
