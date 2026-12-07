@@ -1,4 +1,8 @@
-﻿using System.Net;
+﻿// <copyright file="SwapiPersonProviderTests.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using System.Net;
 
 using Moq;
 

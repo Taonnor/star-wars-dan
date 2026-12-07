@@ -1,4 +1,8 @@
-﻿using TProg.StarWarsDan.Domain;
+﻿// <copyright file="IPersonProvider.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using TProg.StarWarsDan.Domain;
 
 namespace TProg.StarWarsDan.Data.Api;
 

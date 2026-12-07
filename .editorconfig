@@ -20,6 +20,9 @@ insert_final_newline = true
 # Organize usings
 dotnet_separate_import_directive_groups = true
 dotnet_sort_system_directives_first = true
+# The year cannot be computed here. What the IDE inserts is a suggestion:
+# a new or changed file carries the current year.
+file_header_template = <copyright file="{fileName}" company="TProg">\n      2026 All rights reserved.\n</copyright>
 
 # this. and Me. preferences
 dotnet_style_qualification_for_event = true:warning

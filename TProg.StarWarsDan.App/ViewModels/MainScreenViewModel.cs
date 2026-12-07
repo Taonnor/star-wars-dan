@@ -1,4 +1,8 @@
-﻿using System.ComponentModel.Composition;
+﻿// <copyright file="MainScreenViewModel.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using System.ComponentModel.Composition;
 
 using TProg.Framework.Mvvm.Api;
 using TProg.StarWarsDan.Ui.Api;

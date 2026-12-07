@@ -1,4 +1,8 @@
-﻿using Moq;
+﻿// <copyright file="MainScreenViewModelTests.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using Moq;
 
 using TProg.StarWarsDan.App.ViewModels;
 using TProg.StarWarsDan.Ui.Api;

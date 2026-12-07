@@ -1,4 +1,8 @@
-﻿namespace TProg.StarWarsDan.Data.Swapi;
+﻿// <copyright file="JsonResponsePerson.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+namespace TProg.StarWarsDan.Data.Swapi;
 
 /// <summary>
 /// Represents a person in the JSON response from the Star Wars API.

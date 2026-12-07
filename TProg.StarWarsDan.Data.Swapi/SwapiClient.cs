@@ -1,4 +1,8 @@
-﻿using TProg.StarWarsDan.Data.Swapi.Api;
+﻿// <copyright file="SwapiClient.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using TProg.StarWarsDan.Data.Swapi.Api;
 
 namespace TProg.StarWarsDan.Data.Swapi;
 

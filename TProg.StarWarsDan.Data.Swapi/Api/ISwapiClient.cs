@@ -1,3 +1,7 @@
+﻿// <copyright file="ISwapiClient.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
 namespace TProg.StarWarsDan.Data.Swapi.Api;
 
 /// <summary>

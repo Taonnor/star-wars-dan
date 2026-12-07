@@ -1,4 +1,8 @@
-﻿using System.ComponentModel.Composition;
+﻿// <copyright file="SwapiPersonProvider.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using System.ComponentModel.Composition;
 using System.Text.Json;
 
 using TProg.StarWarsDan.Data.Api;

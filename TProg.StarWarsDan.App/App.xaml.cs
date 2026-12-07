@@ -1,4 +1,8 @@
-﻿using System.Windows;
+﻿// <copyright file="App.xaml.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using System.Windows;
 
 using TProg.Framework.Wpf.Errors;
 

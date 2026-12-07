@@ -1,4 +1,8 @@
-﻿using System.Windows;
+﻿// <copyright file="StarWarsDanBootstrapper.cs" company="TProg">
+//       2026 All rights reserved.
+// </copyright>
+
+using System.Windows;
 
 using TProg.Framework.Core.Api.Booting;
 using TProg.Framework.Core.Mef;
