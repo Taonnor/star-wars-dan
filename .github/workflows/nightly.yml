@@ -1,0 +1,98 @@
+name: Nightly
+
+# Runs the tests of dotnet-desktop.yml once a night, on main. A pull request
+# only restores, checks the whitespace and builds; testing every push would use
+# up the Actions minutes of a private repository long before the month ends.
+# A night without a new commit on main since the last green night tests
+# nothing. A red night opens an issue labelled "dringend".
+#
+# This file is a copy of a template that is maintained outside this
+# repository. Do not change the copy; a copy that differs is reported.
+
+on:
+  schedule:
+    # At night, so that a red result is there in the morning.
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  pruefen:
+
+    runs-on: ubuntu-latest
+
+    # Reads the earlier runs of this workflow, nothing else.
+    permissions:
+      actions: read
+
+    outputs:
+      testen: ${{ steps.vergleich.outputs.testen }}
+
+    steps:
+    # The last green run, whatever started it, carries the commit that was last
+    # tested green; a night that skipped ends green on the same commit. After a
+    # red or cancelled run the next night tests again. A run started by hand
+    # always tests.
+    - name: Compare with the last green run
+      id: vergleich
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          echo 'testen=true' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        vorher=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?branch=main&per_page=20" \
+          --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .conclusion == \"success\")][0].head_sha // \"\"")
+        if [ "$vorher" = "$GITHUB_SHA" ]; then
+          echo "Seit dem letzten gruenen Lauf keine Aenderung auf main ($GITHUB_SHA)."
+          echo 'testen=false' >> "$GITHUB_OUTPUT"
+        else
+          echo 'testen=true' >> "$GITHUB_OUTPUT"
+        fi
+
+  testen:
+
+    needs: pruefen
+    if: ${{ needs.pruefen.outputs.testen == 'true' }}
+    uses: ./.github/workflows/dotnet-desktop.yml
+    with:
+      mit-tests: true
+
+  # One open issue at a time: a further red night adds its run as a comment.
+  # The label is filtered here, not with --label: that option goes through the
+  # search index, which can miss an issue opened minutes ago. A run started by
+  # hand on another branch reports nothing: the issue speaks of main.
+  melden:
+
+    needs: [ pruefen, testen ]
+    if: ${{ failure() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+
+    # Only this job may create issues; it writes nothing else.
+    permissions:
+      issues: write
+
+    steps:
+    - name: Report the red night
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TITEL: 'Nightly rot: Tests auf main'
+        LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        nummer=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number,title,labels \
+          --jq '[.[] | select(.title == env.TITEL and any(.labels[]; .name == "dringend"))][0].number // ""')
+        text="Lauf: $LAUF
+        Stand von main: $GITHUB_SHA
+
+        Was zu tun ist: im Lauf den roten Schritt ansehen. Schuld ist einer der Merges seit dem letzten gruenen Nightly; fuer ihn einen Revert-PR anlegen oder den Fehler beheben.
+
+        Angelegt vom Workflow \`nightly.yml\`."
+        if [ -n "$nummer" ]; then
+          gh issue comment "$nummer" --repo "$GITHUB_REPOSITORY" --body "$text"
+        else
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITEL" --label dringend --body "$text"
+        fi
