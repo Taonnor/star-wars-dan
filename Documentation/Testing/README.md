@@ -1,0 +1,66 @@
+# Test Concept — star-wars-dan
+
+This document describes how the application is tested and which requirements no test covers. The
+requirements are in [`Requirements/`](../Requirements/README.md), the architecture in
+[`Architecture/`](../Architecture/README.md). It is the technical side of verification and therefore in
+English, like the architecture.
+
+It is deliberately short. The concept of the framework
+(the test concept of `tprog-framework`)
+is the model; this document names what the repository takes over and where it **differs**.
+
+## 1. Difference from the Standard
+
+**The scenarios are not executed.** The framework and other repositories run their Gherkin scenarios as
+tests with Reqnroll, with an id per scenario and a traceability matrix. This repository has none of
+that: no Reqnroll, no bindings, no scenario ids, no check of the feature files, no matrix. The feature
+files are documentation. Whether to change that is a separate undertaking; until then a behaviour
+can change without a scenario turning red (`R-15` in
+[chapter 11](../Architecture/11-technical-risks-and-technical-debt.md)).
+
+## 2. Test Pyramid
+
+| Level | State |
+| --- | --- |
+| Unit tests of view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with Moq |
+| Scenarios through the view model | not present |
+| Scenarios at the user interface | not present |
+
+## 3. Structure
+
+| What | Where |
+| --- | --- |
+| The test project | `TProg.StarWarsDan.Test`, a folder per project under test: `App/`, `Data/`, `Ui/` |
+| Access to `internal` types | `InternalsVisibleToAttribute` in `App`, `Ui` and `Data.Swapi` |
+| Test doubles | Moq mocks for `ISwapiClient`, `IPersonProvider`, `IDialogService`, `IPersonListViewModel` |
+
+A test project declares `<IsTestProject>true</IsTestProject>` explicitly and belongs to the solution,
+or the check step of the CI fails ([AD-05](../Architecture/09-architecture-decisions.md#ad-05--a-green-ci-run-must-mean-that-tests-ran-and-the-whitespace-is-checked)).
+
+## 4. Running
+
+The commands are in the README, section "Bauen und Testen": locally in `Debug`, in the CI in
+`Release` with `RunConfiguration.TreatNoTestsAsError=true`. A run that finds no test is a failure.
+
+## 5. Which Test Covers Which Feature File
+
+Per feature file, not per scenario; no tool checks it.
+
+| Feature file | Covered by | What is checked |
+| --- | --- | --- |
+| [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (key figures) | `PersonListViewModelTests` | Average height, average birth year without `BBY`, the ratio `1:2` |
+| [`person-bearbeiten.feature`](../Requirements/EndUser/person-bearbeiten.feature) (partly) | `EditPersonDialogViewModelTests` | The dialog title, the values copied from the person |
+| [`start-und-laden.feature`](../Requirements/EndUser/start-und-laden.feature) (partly) | `SwapiPersonProviderTests`, `PersonListViewModelTests`, `MainScreenViewModelTests` | Conversion of a person, loading through the provider, the forwarded load |
+
+## 6. Not Covered by a Test
+
+Everything below has no test, as the folder shows:
+
+* Start-up order, every error path, exit codes, shutdown — `fehler-und-beenden.feature` completely, and the
+  start part of `start-und-laden.feature`
+* "OK" and "Abbrechen" of the dialog, the double click, the labels, the visual behaviour of the list
+  — the rest of `person-bearbeiten.feature` and the appearance part of `personenliste-und-kennzahlen.feature`
+* The birth year `unknown`, an empty list, genders other than `male` and `female`, following pages
+* Every view
+
+No test is ignored, and no scenario is tagged `@nicht-verifiziert`, because no scenario is bound.

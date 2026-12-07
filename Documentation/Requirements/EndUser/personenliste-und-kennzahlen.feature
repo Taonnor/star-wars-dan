@@ -1,0 +1,70 @@
+# language: de
+
+# Quelle: PB-02
+@anwender @personenliste
+Funktionalität: Die Personenliste und ihre Kennzahlen ansehen
+  Als jemand, der die Star-Wars-Personen ansehen möchte,
+  möchte ich die Namen in einer Liste und über der Liste drei Kennzahlen zu allen Personen sehen,
+  damit ich auf einen Blick einen Überblick über den Bestand bekomme.
+
+  Grundlage:
+    Angenommen die Anwendung ist gestartet und die Personen sind geladen
+
+  Szenario: Die Liste zeigt je Person den Namen
+    Dann zeigt die Liste je Person eine Zeile mit dem Namen
+    Und die Zeile zeigt keine weiteren Angaben
+    Und die Zeile unter dem Mauszeiger ist farblich hervorgehoben
+    Und die ausgewählte Zeile ist in einer anderen Farbe hervorgehoben
+
+  @wie-implementiert
+  Szenario: Die Liste hat die Reihenfolge der Datenquelle
+    Dann stehen die Personen in der Reihenfolge, in der die Datenquelle sie geliefert hat
+    Und es gibt keine Sortierung, keine Suche und keinen Filter
+
+  Szenario: Die Kopfzeile nennt drei Kennzahlen
+    Dann zeigt die Kopfzeile über der Liste "Durchschnittliche Größe:", "Durchschnittliches Geburtsjahr:" und "Verhältnis weiblich / männlich:", jeweils mit ihrem Wert
+
+  Szenario: Die durchschnittliche Größe ist der Mittelwert aller Größen
+    Angenommen die Personen sind 172 und 150 groß
+    Dann zeigt die Kopfzeile "Durchschnittliche Größe: 161"
+
+  Szenario: Zahlen erscheinen mit Dezimalkomma
+    Angenommen die Personen sind 172 und 151 groß
+    Dann zeigt die Kopfzeile "Durchschnittliche Größe: 161,5"
+    # Begründung: Die Oberfläche ist deutsch, die Zahlen folgen dem deutschen Format
+
+  Szenario: Das durchschnittliche Geburtsjahr rechnet ohne die Endung BBY
+    Angenommen die Geburtsjahre der Personen sind "19BBY" und "23BBY"
+    Dann zeigt die Kopfzeile "Durchschnittliches Geburtsjahr: 21"
+
+  Szenario: Unbekannte Geburtsjahre zählen nicht mit
+    Angenommen die Geburtsjahre der Personen sind "19BBY", "23BBY" und "unknown"
+    Dann zeigt die Kopfzeile "Durchschnittliches Geburtsjahr: 21"
+
+  Szenario: Keine Person hat ein bekanntes Geburtsjahr
+    Angenommen die Geburtsjahre aller Personen sind "unknown"
+    Dann zeigt die Kopfzeile "Durchschnittliches Geburtsjahr: 0"
+
+  Szenario: Das Verhältnis nennt weiblich vor männlich
+    Angenommen eine Person ist weiblich und zwei sind männlich
+    Dann zeigt die Kopfzeile "Verhältnis weiblich / männlich: 1:2"
+    # Begründung: Die Reihenfolge der Zahlen entspricht der Beschriftung, weiblich zuerst
+
+  Szenario: Das Verhältnis ist ein gekürzter Bruch
+    Angenommen zwei Personen sind weiblich und vier sind männlich
+    Dann zeigt die Kopfzeile "Verhältnis weiblich / männlich: 1:2"
+
+  @wie-implementiert @einschraenkung
+  Szenario: Ein unbekanntes Geschlecht zählt als weiblich
+    Angenommen die Datenquelle liefert eine Person mit dem Geschlecht "n/a"
+    Dann zählt die Person im Verhältnis als weiblich
+    Und der Bearbeitungsdialog zeigt für sie "weiblich"
+    # Bekannte Einschränkung: Es gibt nur die Werte weiblich und männlich; alles andere wird weiblich.
+    # Siehe Architekturkapitel 11, R-02.
+
+  @wie-implementiert @einschraenkung
+  Szenario: Eine fehlende oder nicht lesbare Größe zählt als 0
+    Angenommen die Datenquelle liefert für eine Person die Größe "unknown"
+    Dann geht ihre Größe als 0 in den Mittelwert ein
+    # Bekannte Einschränkung: Das Gewicht wird ebenso behandelt, und beide werden nach den Zahlenregeln des Rechners gelesen.
+    # Siehe Architekturkapitel 11, R-05.

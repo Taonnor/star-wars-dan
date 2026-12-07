@@ -1,0 +1,100 @@
+# 10. Quality Requirements
+
+## 10.1 Quality Tree
+
+```mermaid
+graph LR
+    root["Quality"]
+    exch["Exchangeable<br/>data source"]
+    test["Testability"]
+    early["Early detection<br/>of errors"]
+    clone["A clone builds<br/>anywhere"]
+
+    root --> exch
+    root --> test
+    root --> early
+    root --> clone
+
+    exch --> e1["The user interface does not<br/>know the SWAPI"]
+    exch --> e2["Exchange touches one project"]
+
+    test --> t1["Injected collaborators<br/>are interfaces"]
+    test --> t2["Internals are visible<br/>to the tests"]
+
+    early --> f1["Warnings fail the build"]
+    early --> f2["An empty test run fails"]
+    early --> f3["Vulnerable packages<br/>become issues"]
+    early --> f4["A missing import<br/>is named"]
+
+    clone --> c1["No machine setup"]
+    clone --> c2["SDK pinned"]
+```
+
+## 10.2 Quality Scenarios
+
+Status: ✅ met and evidenced · ⚠️ implemented but unverified, or never exercised · ❌ not met
+
+### Exchangeability (X)
+
+| ID | Type | Scenario | Expected reaction | Status |
+| --- | --- | --- | --- | --- |
+| QS-X-01 | U | The user interface needs persons | It asks `IPersonProvider`, never the SWAPI | ✅ `Ui.csproj` has no reference to `Data.Swapi`; the compiler holds it ([AD-12](09-architecture-decisions.md#ad-12--projects-are-layered-by-direction-of-dependency)) |
+| QS-X-02 | C | A developer replaces the SWAPI by a database | Only the data project changes | ❌ `App.csproj` and `Test.csproj` reference `Data.Swapi` as well, and discovery needs the assembly in the output folder (`R-13`, [AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)). Never carried out. |
+
+### Testability (T)
+
+| ID | Type | Scenario | Expected reaction | Status |
+| --- | --- | --- | --- | --- |
+| QS-T-01 | U | A view model is tested without a window | It runs with Moq doubles for its collaborators | ✅ the tests of `PersonListViewModel`, `MainScreenViewModel` and `EditPersonDialogViewModel` |
+| QS-T-02 | U | The provider is tested without network | A double replaces `ISwapiClient` | ✅ the tests of `SwapiPersonProvider` |
+| QS-T-03 | U | The start-up sequence and the error paths are tested | — | ❌ `StarWarsDanBootstrapper` and `App` are not reached by any test (`R-11`) |
+
+### Reliability (R)
+
+| ID | Type | Scenario | Expected reaction | Status |
+| --- | --- | --- | --- | --- |
+| QS-R-01 | U | The SWAPI is unreachable at start | The user sees a message with the reason and the application ends with exit code -1 | ⚠️ implemented in `ShowErrorAndShutDownAsync`, no test |
+| QS-R-02 | U | The user types a free text as birth year | The key figures stay valid | ❌ `FormatException` (`R-01`) |
+| QS-R-03 | U | The SWAPI answers with more than one page | All persons are shown | ❌ only the first page is read (`R-03`) |
+| QS-R-04 | U | The SWAPI is slow or silent | The application stays responsive and ends cleanly | ⚠️ the load is awaited, so the UI stays responsive; there is no timeout of its own (`R-06`) |
+
+### Early Detection (E)
+
+| ID | Type | Scenario | Expected reaction | Status |
+| --- | --- | --- | --- | --- |
+| QS-E-01 | C | A change introduces a warning | The build fails | ✅ `TreatWarningsAsErrors` in `Directory.Build.props` (CV-02) |
+| QS-E-02 | C | A test project is left out of the solution | The CI fails | ✅ the check step of the workflow (OC-03) |
+| QS-E-03 | C | A run executes no test | The CI fails | ✅ `TreatNoTestsAsError` (OC-03) |
+| QS-E-04 | C | A package gets a known vulnerability | An issue appears within a week | ⚠️ implemented in the weekly review (OC-04); whether it has ever reported a finding is not determined |
+
+### Portability (P)
+
+| ID | Type | Scenario | Expected reaction | Status |
+| --- | --- | --- | --- | --- |
+| QS-P-01 | C | A fresh clone is restored on another machine | The restore works without setup | ✅ `NuGet.config`, `nuget/`, `global.json` ([AD-04](09-architecture-decisions.md#ad-04--the-framework-packages-come-from-the-nuget-folder-of-the-repository)); a clone with an empty package cache was verified once for the behaviors package (commit message of the removal) |
+
+There is no scenario about response time or data size: nothing in the repository states a target.
+
+## 10.3 Actual Test Coverage
+
+The suite is `TProg.StarWarsDan.Test` (NUnit, Moq), organised by project under test: `App/`, `Data/`
+and `Ui/`.
+
+| Area | Tested by | What is checked |
+| --- | --- | --- |
+| `SwapiPersonProvider` | `SwapiPersonProviderTests` | Conversion of one JSON person; the constructor does not load; `LoadAsync` sets `Persons` and raises `PersonsChanged` once |
+| `PersonListViewModel` | `PersonListViewModelTests` | Property round trips; the average height, the average birth year with `BBY`, the ratio `1:2`; `LoadAsync` goes through the provider |
+| `EditPersonDialogViewModel` | `EditPersonDialogViewModelTests` | The dialog title "Person bearbeiten"; change notification of the three properties; `EditedPerson` copies the values |
+| `MainScreenViewModel` | `MainScreenViewModelTests` | The injected view model is returned; `Dispose` and `LoadAsync` are forwarded |
+
+**Not covered:** the bootstrapper and `App` (start-up order, every error path, exit codes); the result
+of the dialog (`OnDialogResult`, "OK" and "Abbrechen"); the birth year `unknown`; an empty list;
+genders other than `male` and `female`; following pages; every view and the double click. No test is
+ignored, and there are no feature files bound to tests.
+
+**Recommended next steps, in order:**
+
+1. Test `OnDialogResult` for both results (it carries the edit and triggers the recomputation).
+2. Test the key figures with `unknown`, an empty and an unparsable birth year; this documents `R-01`.
+3. Test `ConvertIntoPersonList` with a gender the enum does not know (`R-02`).
+4. Decide whether the scenarios become executable ([Testing](../Testing/README.md)).

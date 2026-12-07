@@ -1,0 +1,327 @@
+# 9. Architecture Decisions
+
+The decisions below were **reconstructed from the code, the project files, the README and the
+repository history**. They record the reasoning the structure embodies; they are not minutes of a
+meeting. Where the reasoning could not be recovered from the repository, that is stated as "not
+recorded" instead of invented.
+
+---
+
+## AD-01 — Data access sits behind `IPersonProvider`
+
+**Status:** in effect, with a limit (see Consequences) · **Affects:** `Data.Api`, `Data.Swapi`, `Ui`, `App`
+
+**Context.** The README, section "Architekturhinweise", says that exchanging the API means exchanging
+the project `TProg.StarWarsDan.Data.Swapi`, for example against a database implementation. The
+original reasoning (the specification of the workshop task) is not in the repository.
+
+**Decision.** The user interface depends on `IPersonProvider` in `Data.Api` and on the `Person` of
+`Domain`, never on `Data.Swapi`. The SWAPI implementation is exported with MEF as `IPersonProvider`.
+
+**Consequences.**
+
+* `Ui` has no project reference to `Data.Swapi`; the compiler holds that line.
+* The exchange is **not** limited to one project: `App.csproj` references `Data.Swapi` so that the
+  assembly lands next to the executable ([AD-14](#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)),
+  and `Test.csproj` references it for `SwapiPersonProviderTests`. The README's sentence "only the
+  project must be exchanged" is therefore incomplete (`R-13`).
+* The interface carries `LoadAsync` and an event; `PersonsChanged` is `Action`, not an `EventHandler`.
+
+**Alternatives considered.** Not recorded. Reconstructed, not found in the repository: `Ui` referencing
+`Data.Swapi` directly would tie the user interface to the source the README calls exchangeable.
+
+---
+
+## AD-02 — The edit dialog opens with a double click, not a click
+
+**Status:** in effect · **Affects:** `PersonListView`
+
+**Context.** The specification asked for a modal dialog on a click on a person. The README, section
+"Abweichungen von der Spezifikation", records the deviation.
+
+**Decision.** The dialog opens on `MouseDoubleClick` of the list, bound through behaviors to
+`ShowDialogCommand`. The README's reason: the operation is more intuitive.
+
+**Consequences.**
+
+* A single click only selects, which is also what the dialog needs to know whom to edit.
+* The trigger is the list as a whole: a double click on empty space of the list opens the dialog too,
+  with whatever is selected (`R-12`).
+
+**Alternatives considered.** The click of the specification, rejected for the stated reason.
+
+---
+
+## AD-03 — Edits are kept for the run of the program only
+
+**Status:** in effect · **Affects:** `Person`, `PersonListViewModel`
+
+**Context.** The README, section "Annahmen", reads the "temporary backup" of the specification as a
+backup that exists only for the duration of the program run.
+
+**Decision.** Edits are written into the `Person` objects in memory. Nothing is persisted and nothing
+is written back to the SWAPI.
+
+**Consequences.**
+
+* No storage, no migration, no failure mode of persistence.
+* Every start shows the original values again.
+
+**Alternatives considered.** Persisting to a file or writing back; not recorded, and the README
+presents the reading as an assumption of the author.
+
+---
+
+## AD-04 — The framework packages come from the `nuget/` folder of the repository
+
+**Status:** in effect · **Affects:** every project, the CI
+
+**Context.** The framework has no published feed. The repository is a public workshop example that
+strangers clone.
+
+**Decision.** The `.nupkg` and `.snupkg` files of the framework packages are checked in under
+`nuget/`. `NuGet.config` clears all sources and then names `nuget.org` and the relative folder
+`nuget`, resolved against the location of the file.
+
+**Consequences.**
+
+* A clone restores on any machine without setup (comment in `NuGet.config`).
+* Binary files live in git history, and raising a framework version means exchanging them (`S-02`).
+* No machine-wide configuration is needed.
+
+**Alternatives considered.** Fixed `HintPath` entries into the build output of a neighbouring
+repository, and a machine-local source — both rejected by the workspace rule for packages; the
+repository's own reasoning for the first is not recorded beyond the `NuGet.config` comment.
+
+---
+
+## AD-05 — A green CI run must mean that tests ran, and the whitespace is checked
+
+**Status:** in effect · **Affects:** `.github/workflows/dotnet-desktop.yml`, `Test.csproj`
+
+**Context.** A test project that is not part of the solution never runs, and `dotnet test` then reports
+success. The workflow comment states that `TreatNoTestsAsError` does not catch this case, because no
+test run happens at all.
+
+**Decision.** Three measures: a workflow step that fails if a project with `IsTestProject` is not in
+the solution (and if there is none); `RunConfiguration.TreatNoTestsAsError=true` on the test step,
+which catches a run that yields zero tests; and an explicit `<IsTestProject>true</IsTestProject>` in
+the test project. Whitespace is checked with `dotnet format whitespace --verify-no-changes`.
+
+**Consequences.**
+
+* An empty or skipped suite turns the run red.
+* A new test project must declare `IsTestProject` and be added to the solution.
+* The check step is PowerShell inside the workflow, which has to be maintained.
+
+**Alternatives considered.** Relying on `TreatNoTestsAsError` alone, rejected for the reason above.
+The framework uses the same measures.
+
+---
+
+## AD-06 — The behaviors package comes transitively through the framework
+
+**Status:** in effect · **Affects:** `Ui.csproj`
+
+**Context.** `PersonListView.xaml` uses `Microsoft.Xaml.Behaviors` directly. A direct package
+reference to it existed and made every raise of that package in the framework break the restore here
+until someone changed the line (the commit message names the NU1605 coupling).
+
+**Decision.** The direct reference was removed; `TProg.Framework.Wpf` brings the package. The version
+of the framework flows through.
+
+**Consequences.**
+
+* No second place to update; the version follows the framework.
+* The usual rule "declare what you use directly" is deliberately not followed. `Ui` depends on a
+  transitive package, so a framework that stopped bringing it would break the build.
+
+**Alternatives considered.** A direct reference, rejected for the coupling above. The commit also
+notes a restore from an empty package cache as verified.
+
+---
+
+## AD-07 — The user interface is German
+
+**Status:** in effect · **Affects:** the views, the dialog title, the error texts
+
+**Context.** The first version showed English texts and the enum names. A user would otherwise see an
+English application next to a German one (issue
+[#18](https://github.com/Taonnor/star-wars-dan/issues/18)).
+
+**Decision.** Titles, labels, key figures and error messages are German literals. Numbers are formatted
+with `Language="de-DE"` in the two views that show numbers (`PersonListView`, `EditPersonDialogView`); `MainScreenView` sets none. The gender is translated for display only. Errors are reported
+through the `ErrorReporter` of the framework.
+
+**Consequences.**
+
+* German decimal comma regardless of the machine's regional settings in the two views.
+* Values that come from the SWAPI stay as they are.
+* Error messages are literals in the bootstrapper. Whether all error dialogs should move to the dialog
+  service's message function was left open in the issue; today the reporter and a `MessageBox` at
+  shutdown are used.
+* The calculation of the key figures is **not** culture-neutral (`R-01`, `R-05`).
+
+**Alternatives considered.** Resource files for localisation: not recorded.
+
+---
+
+## AD-08 — The CI builds Release only
+
+**Status:** in effect · **Affects:** `.github/workflows/dotnet-desktop.yml`
+
+**Context.** The Actions quota of private repositories is scarce; a Debug and Release matrix doubled
+each run on Windows. The rule comes from the workspace kit.
+
+**Decision.** The CI builds and tests `Release` only; `Debug` is built locally. A change to Markdown
+alone starts no run. A newer push to a pull request cancels the run in progress; every other run has
+its own concurrency group, because in a shared group GitHub replaces a waiting run on `main` with the
+next one, so the check after a merge could find a cancelled run.
+
+**Consequences.**
+
+* One run per change instead of two.
+* A Debug-only failure is found locally, not in the CI.
+* This repository is public, so the quota reason is weaker here than the origin of the rule; it stays
+  aligned with the other repositories.
+
+**Alternatives considered.** The Debug and Release matrix, rejected for the quota.
+
+---
+
+## AD-09 — A weekly review reports vulnerable packages
+
+**Status:** in effect · **Affects:** `.github/workflows/sicherheits-nachschau.yml`, `.github/scripts/`
+
+**Context.** The restore of the CI audits packages, but only when someone pushes. A vulnerability that
+becomes known later would stay unnoticed in a repository without commits. The reasoning is that of AD-32
+in `tprog-framework`.
+
+**Decision.** A scheduled workflow (Mondays) lists vulnerable packages, including transitive ones, and
+opens one issue with the label `dringend` per package and version. It restores with the audit
+switched off, because `TreatWarningsAsErrors` would otherwise stop the restore before the script
+reports. It is a review, not a gate: it blocks nothing.
+
+**Consequences.**
+
+* A late finding becomes an issue.
+* The file is a copy of a template and must not change here.
+* Only this job holds write permission for issues.
+
+**Alternatives considered.** A blocking check in the CI, rejected because it sees a vulnerability only
+at a push.
+
+---
+
+## AD-10 — Analyzers and warnings as errors apply to every project
+
+**Status:** in effect · **Affects:** `Directory.Build.props`
+
+**Context.** The code rules of the framework ran as scripts in the workspace, weekly and after editing.
+
+**Decision.** `Directory.Build.props` sets `EnforceCodeStyleInBuild` and `TreatWarningsAsErrors` and
+references `TProg.Framework.Analyzers` once, with `PrivateAssets=all`, so that it applies to every project,
+including those without a reference to the framework.
+
+**Consequences.**
+
+* Every violation of a `TPROG` rule or of a `:warning` rule of the `.editorconfig` fails the build.
+* A framework package raise that brings new rules can break this build until the code follows.
+* Options without a severity stay review-only.
+
+**Alternatives considered.** Scripts outside the build, replaced by this decision.
+
+---
+
+## AD-11 — The .NET version is defined in one place
+
+**Status:** in effect · **Affects:** every project
+
+**Context.** The repository belongs to a workspace with one .NET version.
+
+**Decision.** `TProgDotNetVersion` in `Directory.Build.props` is the single definition; each project
+derives its target framework from it and adds `-windows` where it needs WPF. The SDK is pinned in
+`global.json`. The comment in `Directory.Build.props` names the places that follow: the CI
+`dotnet-version`, `global.json` and the runtime named in the README.
+
+**Consequences.**
+
+* A version change touches a short, named list.
+* The documentation names the property, not the number.
+* The places that follow are literals: the CI `dotnet-version`, `global.json` and the runtime in the
+  README do not read the property. Only the comment in `Directory.Build.props` reminds of them; a
+  change that forgets one is not caught by the build.
+
+**Alternatives considered.** A version per project, not recorded as rejected but replaced by this
+decision.
+
+---
+
+## AD-12 — Projects are layered by direction of dependency
+
+**Status:** in effect · **Affects:** the solution
+
+**Context.** The README describes the separation of the data access; the layering beyond it is not
+described.
+
+**Decision.** `Domain` has no references; `Data.Api` references `Domain`; `Data.Swapi` references
+`Data.Api`; `Ui` references `Data.Api` and `Domain`; `App` references `Data.Api`, `Data.Swapi` and `Ui`;
+`Test` references `App`, `Data.Swapi` and `Ui`.
+
+**Consequences.**
+
+* The compiler enforces the direction through the project references.
+* `Domain`, `Data.Api` and `Data.Swapi` are platform neutral; WPF stays in `App` and `Ui`.
+* The cost: a production project per layer for one window and one dialog, and `App` is not free of
+  `Data.Swapi` ([AD-01](#ad-01--data-access-sits-behind-ipersonprovider), `R-13`).
+
+**Alternatives considered.** Not recorded. Reconstructed, not found in the repository: one project with
+folders would lose the boundary the compiler holds.
+
+---
+
+## AD-13 — Text files are stored with CRLF and git does not normalise
+
+**Status:** in effect · **Affects:** the whole repository
+
+**Context.** On Windows with `core.autocrlf=true`, git normalises every touched text file to LF on
+commit. Because the files carry CRLF, the whole file would then count as changed (comment in
+`.gitattributes`).
+
+**Decision.** `* -text` in `.gitattributes`, and `end_of_line = crlf` in `.editorconfig`.
+
+**Consequences.**
+
+* Diffs show only the lines that changed; reviews stay readable.
+* Tools that write LF (editors, scripts) produce whole-file diffs and must be corrected afterwards.
+
+**Alternatives considered.** Normalisation to LF, rejected for the diffs.
+
+---
+
+## AD-14 — MEF finds its parts by the prefix `TProg` in the application folder
+
+**Status:** in effect · **Affects:** `StarWarsDanBootstrapper`, `App.csproj`
+
+**Context.** The bootstrapper builds a `MefContainer`. The default of the container is the assembly
+root `TProg` with the patterns `.*.exe` and `.*.dll`; the catalogue holds every `TProg.*.dll` in the
+application folder, the `.exe` pattern is passed on but not applied
+(`MefInitialization.GetAssemblyCatalog`). Since version 3.1.1 of the core package the
+catalogue is built from the application folder, not from the working directory, so a start through a
+shortcut with another "start in" folder still finds its parts (commit message of the package raise).
+
+**Decision.** The default constructor is used; every assembly with exports carries the prefix `TProg` and lies
+next to the executable.
+
+**Consequences.**
+
+* No registration code.
+* Discovery is a runtime matter: a renamed assembly without the prefix, or one that is missing from the
+  output, shows up only at start. A part whose import finds no export fails in the `MefContainer`
+  constructor with a `CompositionException` (`MefInitialization.CheckMefConsistency`), before
+  `OnStarted` and outside its `try`/`catch` (`R-10`).
+* It forces the direct reference of `App` to `Data.Swapi` ([AD-01](#ad-01--data-access-sits-behind-ipersonprovider)).
+
+**Alternatives considered.** Not recorded. Reconstructed, not found in the repository: the constructor
+`MefContainer(assemblyRoot, applicationPattern, assemblyPattern)` of the framework takes a prefix of
+one's own; it would narrow the catalogue, but the application folder would still decide what is found.
