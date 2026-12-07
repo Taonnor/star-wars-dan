@@ -64,11 +64,12 @@ jobs:
 
   # One open issue at a time: a further red night adds its run as a comment.
   # The label is filtered here, not with --label: that option goes through the
-  # search index, which can miss an issue opened minutes ago.
+  # search index, which can miss an issue opened minutes ago. A run started by
+  # hand on another branch reports nothing: the issue speaks of main.
   melden:
 
     needs: [ pruefen, testen ]
-    if: ${{ failure() }}
+    if: ${{ failure() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
 
     # Only this job may create issues; it writes nothing else.
