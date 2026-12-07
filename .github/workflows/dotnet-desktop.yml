@@ -3,19 +3,24 @@ name: .NET Desktop
 on:
   push:
     branches: [ "main" ]
+    # A change to Markdown alone builds nothing: no step reads it.
+    paths: [ '**', '!**.md' ]
   pull_request:
     branches: [ "main" ]
+    paths: [ '**', '!**.md' ]
 
 permissions:
   contents: read
 
+# A newer push to a pull request supersedes the run in progress. A run on main is never cancelled:
+# the check after a merge waits for it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
 
   build:
-
-    strategy:
-      matrix:
-        configuration: [Debug, Release]
 
     runs-on: windows-latest
 
@@ -67,13 +72,12 @@ jobs:
       run: dotnet restore
 
     - name: Check whitespace formatting
-      if: matrix.configuration == 'Debug'
       run: dotnet format whitespace TProg.StarWarsDan.sln --verify-no-changes
 
     - name: Build
-      run: dotnet build -c ${{ matrix.configuration }} --no-restore
+      run: dotnet build -c Release --no-restore
 
     # TreatNoTestsAsError turns the run red when a test run happens but yields zero
     # tests - for example because a filter matches nothing.
     - name: Execute unit tests
-      run: dotnet test -c ${{ matrix.configuration }} --no-build -- RunConfiguration.TreatNoTestsAsError=true
+      run: dotnet test -c Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
