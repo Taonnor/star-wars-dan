@@ -1,4 +1,8 @@
-﻿using Moq;
+﻿// <copyright file="PersonListViewModelTests.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using Moq;
 
 using TProg.Framework.Mvvm.Api.Dialogs;
 using TProg.StarWarsDan.Data.Api;

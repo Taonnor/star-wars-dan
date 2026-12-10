@@ -1,9 +1,13 @@
-﻿using System.Windows.Controls;
+﻿// <copyright file="EditPersonDialogView.xaml.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using System.Windows.Controls;
 
 namespace TProg.StarWarsDan.Ui.Views;
 
 /// <summary>
-/// Interaction logic for EditPersonDialogView.xaml
+/// The dialog content for editing a person.
 /// </summary>
 public partial class EditPersonDialogView : UserControl
 {

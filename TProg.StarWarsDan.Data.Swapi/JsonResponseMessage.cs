@@ -1,4 +1,8 @@
-﻿namespace TProg.StarWarsDan.Data.Swapi;
+﻿// <copyright file="JsonResponseMessage.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+namespace TProg.StarWarsDan.Data.Swapi;
 
 /// <summary>
 /// Represents a JSON response message from the SWAPI.

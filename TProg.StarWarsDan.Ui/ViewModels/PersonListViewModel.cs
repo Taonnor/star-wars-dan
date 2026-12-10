@@ -1,4 +1,8 @@
-﻿using System.ComponentModel.Composition;
+﻿// <copyright file="PersonListViewModel.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using System.ComponentModel.Composition;
 
 using TProg.Framework.Mvvm.Api;
 using TProg.Framework.Mvvm.Api.Dialogs;

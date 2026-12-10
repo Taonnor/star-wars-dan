@@ -1,9 +1,13 @@
-﻿using System.Windows.Controls;
+﻿// <copyright file="PersonListView.xaml.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using System.Windows.Controls;
 
 namespace TProg.StarWarsDan.Ui.Views;
 
 /// <summary>
-/// Interaction logic for PersonListView.xaml
+/// The list of persons together with their key figures.
 /// </summary>
 public partial class PersonListView : UserControl
 {

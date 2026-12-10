@@ -1,4 +1,8 @@
-﻿using System.Windows;
+﻿// <copyright file="StarWarsDanBootstrapper.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using System.Windows;
 
 using TProg.Framework.Core.Api.Booting;
 using TProg.Framework.Core.Mef;
@@ -12,28 +16,28 @@ using TProg.StarWarsDan.App.ViewModels;
 namespace TProg.StarWarsDan.App;
 
 /// <summary>
-/// bootstrapper to start an application
+/// Bootstrapper to start the application.
 /// </summary>
 /// <seealso cref="BootstrapperBase" />
 internal sealed class StarWarsDanBootstrapper : BootstrapperBase
 {
     /// <summary>
-    ///     Reports the errors of start-up and of the main window
+    /// Reports the errors of start-up and of the main window.
     /// </summary>
     private readonly ErrorReporter errorReporter;
 
     /// <summary>
-    ///     The main window view
+    /// The main window view.
     /// </summary>
     private MainWindow? mainWindowView;
 
     /// <summary>
-    ///     The main window view model
+    /// The main window view model.
     /// </summary>
     private MainWindowContext? mainWindowViewModel;
 
     /// <summary>
-    /// The splash screen service
+    /// The splash screen service.
     /// </summary>
     private ISplashScreenService? splashScreenService;
 
@@ -72,7 +76,7 @@ internal sealed class StarWarsDanBootstrapper : BootstrapperBase
 
             // Entry Point for MEF chain
             MainScreenViewModel? mainScreenViewModel = this.GetExportedValue<MainScreenViewModel>() ??
-                throw new InvalidOperationException("The import of IMainScreenViewModel is null");
+                throw new InvalidOperationException("The import of MainScreenViewModel is null");
 
             // Data context for main window
             this.mainWindowViewModel = new MainWindowContext(mainScreenViewModel, "StarWarsDan");

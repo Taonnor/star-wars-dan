@@ -1,4 +1,8 @@
-﻿using TProg.StarWarsDan.Domain;
+﻿// <copyright file="EditPersonDialogViewModelTests.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using TProg.StarWarsDan.Domain;
 using TProg.StarWarsDan.Ui.ViewModels;
 
 namespace TProg.StarWarsDan.Test.Ui;

@@ -1,9 +1,13 @@
-﻿using System.Windows.Controls;
+﻿// <copyright file="MainScreenView.xaml.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using System.Windows.Controls;
 
 namespace TProg.StarWarsDan.App.Views;
 
 /// <summary>
-/// Interaction logic for MainScreenView.xaml
+/// The main screen, which shows the person list.
 /// </summary>
 public partial class MainScreenView : UserControl
 {

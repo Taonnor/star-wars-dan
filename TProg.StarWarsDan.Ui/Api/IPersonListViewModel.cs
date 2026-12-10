@@ -1,4 +1,8 @@
-﻿using TProg.Framework.Mvvm.Api;
+﻿// <copyright file="IPersonListViewModel.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using TProg.Framework.Mvvm.Api;
 
 namespace TProg.StarWarsDan.Ui.Api;
 

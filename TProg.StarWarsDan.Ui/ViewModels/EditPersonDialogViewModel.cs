@@ -1,4 +1,8 @@
-﻿using TProg.Framework.Mvvm.Api.Dialogs;
+﻿// <copyright file="EditPersonDialogViewModel.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+using TProg.Framework.Mvvm.Api.Dialogs;
 using TProg.StarWarsDan.Domain;
 
 namespace TProg.StarWarsDan.Ui.ViewModels;

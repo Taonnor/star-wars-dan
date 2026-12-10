@@ -1,4 +1,8 @@
-﻿namespace TProg.StarWarsDan.Domain;
+﻿// <copyright file="Person.cs" company="TProg">
+//       2026 Licensed under the MIT License.
+// </copyright>
+
+namespace TProg.StarWarsDan.Domain;
 
 /// <summary>
 /// Represents a person in the Star Wars universe.
