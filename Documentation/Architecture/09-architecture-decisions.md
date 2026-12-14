@@ -280,22 +280,33 @@ folders would lose the boundary the compiler holds.
 
 ---
 
-## AD-13 — Text files are stored with CRLF and git does not normalise
+## AD-13 — Git normalises line endings
 
 **Status:** in effect · **Affects:** the whole repository
 
-**Context.** On Windows with `core.autocrlf=true`, git normalises every touched text file to LF on
-commit. Because the files carry CRLF, the whole file would then count as changed (comment in
-`.gitattributes`).
+**Context.** The repository used to store text files byte for byte with CRLF (`* -text`). With
+`core.autocrlf=true`, the usual setting on Windows, any tool that wrote a file back with LF — `sed`,
+`awk`, an editor — turned every line into a change, and the diff showed the whole file.
 
-**Decision.** `* -text` in `.gitattributes`, and `end_of_line = crlf` in `.editorconfig`.
+**Decision.** `* text=auto eol=crlf` in `.gitattributes`, and `end_of_line = crlf` in `.editorconfig`.
+Git stores text files with LF and checks them out with CRLF on every machine; binary files are
+detected and left alone. All blobs were renormalised once, in a commit that changes nothing else but
+`.gitattributes`.
 
 **Consequences.**
 
-* Diffs show only the lines that changed; reviews stay readable.
-* Tools that write LF (editors, scripts) produce whole-file diffs and must be corrected afterwards.
+* Diffs show only the lines that changed, whatever line endings the editing tool writes.
+* A `.cs` file written with LF is still reported by `dotnet format whitespace --verify-no-changes`
+  until it is formatted or checked out again; CI always checks out CRLF.
+* A branch that started before the renormalisation merges or rebases cleanly only with
+  `-X renormalize`.
+* A file with a lone carriage return inside a line is not normalised; git treats it as binary.
+* A shell script needs LF also in the working tree. The repository has none today; one added later
+  needs `*.sh text eol=lf` below the `*` line.
 
-**Alternatives considered.** Normalisation to LF, rejected for the diffs.
+**Alternatives considered.** Keeping `* -text` — rejected: every tool that writes LF produces a
+whole-file diff. `* text=auto` without `eol=crlf` — rejected: the line endings of the working tree
+would depend on each machine's `core.autocrlf`.
 
 ---
 

@@ -30,7 +30,7 @@ chapter: a constraint nobody enforces is a wish.
 
 | ID | Convention | Enforced by |
 | --- | --- | --- |
-| CV-01 | **CRLF line endings**, stored verbatim; git does not normalise. | `.gitattributes` (`* -text`) and `end_of_line = crlf` in `.editorconfig` ([AD-13](09-architecture-decisions.md#ad-13--text-files-are-stored-with-crlf-and-git-does-not-normalise)). |
+| CV-01 | **CRLF line endings** in the working tree; git stores text files with LF and checks them out with CRLF. | `.gitattributes` (`* text=auto eol=crlf`) and `end_of_line = crlf` in `.editorconfig` ([AD-13](09-architecture-decisions.md#ad-13--git-normalises-line-endings)). |
 | CV-02 | **Code style follows `tprog-framework`.** | **The build:** `EnforceCodeStyleInBuild` and `TreatWarningsAsErrors` in `Directory.Build.props`, plus the `TPROG` rules of `TProg.Framework.Analyzers` in every project ([AD-10](09-architecture-decisions.md#ad-10--analyzers-and-warnings-as-errors-apply-to-every-project)). The CI additionally runs `dotnet format whitespace --verify-no-changes`. Options without a severity remain review-only. |
 | CV-03 | **The user interface is German**, numbers are formatted for `de-DE`. | Convention; the German texts are literals in the views ([AD-07](09-architecture-decisions.md#ad-07--the-user-interface-is-german)). |
 | CV-04 | Workflow names carry no version number; the badge in the README depends on the name `.NET Desktop` and the file `dotnet-desktop.yml`. | Convention. |
