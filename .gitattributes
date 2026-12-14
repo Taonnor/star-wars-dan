@@ -1,10 +1,10 @@
-# This repository stores text files with CRLF - exactly as they are in the
-# working tree.
+# Git stores text files with LF and checks them out with CRLF.
 #
-# Without this setting Git normalizes every touched text file to LF on commit as
-# soon as core.autocrlf=true is set (the usual case on Windows). Because the
-# stored files carry CRLF, the whole file then counts as changed instead of only
-# the lines that really changed - and every review becomes useless.
+# text=auto lets Git tell text from binary files and normalize the line endings
+# of text files on commit. A tool that writes a file back with LF (sed, awk, an
+# editor) then changes only the lines it really changed - the diff stays small.
 #
-# -text turns this conversion off: Git stores the bytes as they are.
-* -text
+# eol=crlf checks text files out with CRLF on every machine, also on a Linux
+# runner and independent of core.autocrlf. That matches end_of_line = crlf in
+# .editorconfig, which dotnet format whitespace checks.
+* text=auto eol=crlf
