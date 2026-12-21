@@ -1,10 +1,10 @@
 name: Security review
 
 # Reports every NuGet package with a known vulnerability as an issue labelled
-# "dringend". The restore of the CI audits the packages as well, but only when
-# someone pushes; this review runs on a schedule, so a vulnerability that
-# becomes known later is reported in a repository without commits too. A
-# review, not a check: it cannot block anything.
+# "dringend". The restore of the nightly run audits the packages as well, but
+# only after a new commit on main; this review runs every week, so a
+# vulnerability that becomes known later is reported in a repository without
+# commits too. A review, not a check: it cannot block anything.
 #
 # This file is a copy of a template that is maintained outside this
 # repository. Do not change the copy; a copy that differs is reported.
@@ -22,7 +22,7 @@ jobs:
 
   pakete:
 
-    # The projects target Windows; restore them where the CI builds them.
+    # The projects target Windows; restore them where the nightly run builds them.
     runs-on: windows-latest
 
     # An unreachable package source can make the listing retry for a long

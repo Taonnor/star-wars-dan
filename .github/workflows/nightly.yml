@@ -1,10 +1,10 @@
 name: Nightly
 
-# Runs the tests of dotnet-desktop.yml once a night, on main. A pull request
-# only restores, checks the whitespace and builds; testing every push would use
-# up the Actions minutes of a private repository long before the month ends.
-# A night without a new commit on main since the last green night tests
-# nothing. A red night opens an issue labelled "dringend".
+# Builds Release and runs all tests of dotnet-desktop.yml once a night, on
+# main. Nothing here starts on a pull request or a push: a pull request is
+# built and tested locally before the merge, in Debug and with the tests of the
+# affected projects only. A night without a new commit on main since the last
+# green night tests nothing. A red night opens an issue labelled "dringend".
 #
 # This file is a copy of a template that is maintained outside this
 # repository. Do not change the copy; a copy that differs is reported.
@@ -59,8 +59,6 @@ jobs:
     needs: pruefen
     if: ${{ needs.pruefen.outputs.testen == 'true' }}
     uses: ./.github/workflows/dotnet-desktop.yml
-    with:
-      mit-tests: true
 
   # One open issue at a time: a further red night adds its run as a comment.
   # The label is filtered here, not with --label: that option goes through the

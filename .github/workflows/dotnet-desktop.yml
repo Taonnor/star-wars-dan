@@ -1,25 +1,12 @@
 name: .NET Desktop
 
 on:
-  pull_request:
-    branches: [ "main" ]
-    # A change to Markdown alone builds nothing: no step reads it.
-    paths: [ '**', '!**.md' ]
-  # A pull request only builds; the tests run once a night on main, from nightly.yml.
+  # Only nightly.yml calls this. Nothing starts on a pull request or a push: a pull request is built and tested
+  # locally before the merge.
   workflow_call:
-    inputs:
-      mit-tests:
-        type: boolean
-        required: true
 
 permissions:
   contents: read
-
-# A newer push to a pull request supersedes the run in progress. Every other run has a group of its own, so a
-# nightly run is never cancelled or replaced.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
 
@@ -83,5 +70,4 @@ jobs:
     # TreatNoTestsAsError turns the run red when a test run happens but yields zero
     # tests - for example because a filter matches nothing.
     - name: Execute unit tests
-      if: ${{ inputs.mit-tests }}
       run: dotnet test -c Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
