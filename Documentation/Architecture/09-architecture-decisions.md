@@ -168,24 +168,26 @@ through the `ErrorReporter` of the framework.
 
 ## AD-08 — The CI builds Release only
 
-**Status:** in effect · **Affects:** `.github/workflows/dotnet-desktop.yml`
+**Status:** in effect; since 2026-12-21 the CI is only the nightly run on `main` (AD-38 and AD-46 of `tprog-framework`) · **Affects:** `.github/workflows/dotnet-desktop.yml`, `.github/workflows/nightly.yml`
 
 **Context.** The Actions quota of private repositories is scarce; a Debug and Release matrix doubled
 each run on Windows. The rule comes from the workspace kit.
 
-**Decision.** The CI builds and tests `Release` only; `Debug` is built locally. A change to Markdown
-alone starts no run. A newer push to a pull request cancels the run in progress; every other run has
-its own concurrency group, because in a shared group GitHub replaces a waiting run on `main` with the
-next one, so the check after a merge could find a cancelled run.
+**Decision.** The CI builds and tests `Release` only, once a night on `main`. No workflow starts on a
+pull request or a push; a pull request is checked locally in `Debug` before the merge
+([chapter 7, section 7.4](07-deployment-view.md#74-build-pipeline)).
 
 **Consequences.**
 
-* One run per change instead of two.
 * A Debug-only failure is found locally, not in the CI.
+* A break in a test the change was not seen to affect, or only in `Release`, shows in the nightly run,
+  after the merge. This gap is accepted on purpose.
+* A pull request shows no check on GitHub.
 * This repository is public, so the quota reason is weaker here than the origin of the rule; it stays
   aligned with the other repositories.
 
-**Alternatives considered.** The Debug and Release matrix, rejected for the quota.
+**Alternatives considered.** The Debug and Release matrix, rejected for the quota. A build of every pull
+request on GitHub, given up on 2026-12-21: the maintainer wants only nightly builds there.
 
 ---
 

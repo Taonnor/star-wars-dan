@@ -29,12 +29,16 @@ runtime; the README links the download.
 
 ## 7.4 Build Pipeline
 
-Two workflows in `.github/workflows/`:
+Three workflows in `.github/workflows/`; none of them starts on a pull request or a push:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `dotnet-desktop.yml` (name `.NET Desktop`) | Push to `main` and pull requests to `main`, except changes to Markdown alone | On `windows-latest` with read-only permissions: checkout, SDK setup, the check that every test project is in the solution, restore, whitespace check, build in `Release`, test in `Release` without a rebuild and with `TreatNoTestsAsError`. A newer push to a pull request cancels the run in progress; every other run has a group of its own, so a run on `main` is never cancelled. |
+| `nightly.yml` (name `Nightly`) | Every night at 02:00 UTC and manually | Skips a night without a new commit on `main` since the last green night, otherwise calls `dotnet-desktop.yml`; opens an issue with the label `dringend` when it is red. |
+| `dotnet-desktop.yml` (name `.NET Desktop`) | Called by `nightly.yml` | On `windows-latest` with read-only permissions: checkout, SDK setup, the check that every test project is in the solution, restore, whitespace check, build in `Release`, test in `Release` without a rebuild and with `TreatNoTestsAsError`. |
 | `sicherheits-nachschau.yml` (name `Security review`) | Mondays at 06:00 UTC and manually | Restores with the package audit switched off, then runs `.github/scripts/sicherheit-faellig.ps1`, which lists vulnerable packages including transitive ones; one issue with the label `dringend` per package and version, with protection against a duplicate while one is open. Only this job may write issues. A 20-minute timeout makes a hang a red run, never a finding. |
+
+A pull request is checked locally before the merge, by a script of the workspace tooling: `Debug`, in a fresh clone
+with an empty package folder, with the tests of the affected projects; the rest shows in the nightly run.
 
 See [AD-05](09-architecture-decisions.md#ad-05--a-green-ci-run-must-mean-that-tests-ran-and-the-whitespace-is-checked),
 [AD-08](09-architecture-decisions.md#ad-08--the-ci-builds-release-only) and

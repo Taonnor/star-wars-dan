@@ -41,8 +41,8 @@ Domain  <-  Data.Api  <-  Data.Swapi
 
 ## 4.4 Organisational Approaches
 
-* One repository, one author; work runs through issues and pull requests, each change checked by the
-  CI.
+* One repository, one author; work runs through issues and pull requests, each change checked
+  locally before the merge and by the nightly run after it.
 * Shared rules live in the workspace kit, not in this repository; `CLAUDE.md` only points to them.
 * The documentation was written in a separate step ([#8](https://github.com/Taonnor/star-wars-dan/issues/8))
   and describes the state of the code; it changed no code.

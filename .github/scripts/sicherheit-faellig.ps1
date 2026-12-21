@@ -1,8 +1,9 @@
 #
 # Lists the NuGet packages of this repository - direct and transitive - that
-# have a known vulnerability. The restore of the CI audits them as well, but
-# only when someone pushes; this script runs on a schedule, so a vulnerability
-# that becomes known later is reported in a repository without commits too.
+# have a known vulnerability. The restore of the nightly run audits them as
+# well, but only after a new commit on main; this script runs every week, so a
+# vulnerability that becomes known later is reported in a repository without
+# commits too.
 #
 # This file is a copy of a template that is maintained outside this
 # repository. Do not change the copy; a copy that differs is reported.
