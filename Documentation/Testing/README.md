@@ -39,7 +39,7 @@ or the check step of the CI fails ([AD-05](../Architecture/09-architecture-decis
 
 ## 4. Running
 
-The commands are in the README, section "Bauen und Testen": locally in `Debug`, in the CI in
+The commands are in the README, section "Bauen und Testen": locally in `Debug`, in the nightly run in
 `Release` with `RunConfiguration.TreatNoTestsAsError=true`. A run that finds no test is a failure.
 
 ## 5. Which Test Covers Which Feature File

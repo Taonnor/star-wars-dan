@@ -43,8 +43,9 @@ muss zwingend generisch genug fürs Framework sein.
 
 ## Bauen, Testen, CI
 
-Befehle vom Repo-Root aus, siehe README, „Bauen und Testen" — dort steht auch, was die CI
-(`.github/workflows/dotnet-desktop.yml`) zusätzlich prüft und was ein neues Testprojekt braucht.
+Befehle vom Repo-Root aus, siehe README, „Bauen und Testen" — dort steht auch, was das Nightly
+(`.github/workflows/nightly.yml`) zusätzlich prüft und was ein neues Testprojekt braucht. Ein Pull
+Request startet auf GitHub nichts; er wird vor dem Merge lokal geprüft.
 
 ## Ausführen ohne Visual Studio
 

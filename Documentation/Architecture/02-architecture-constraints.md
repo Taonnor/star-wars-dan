@@ -20,7 +20,7 @@ chapter: a constraint nobody enforces is a wish.
 | ID | Constraint | Enforced by |
 | --- | --- | --- |
 | OC-01 | **The repository is public and carries the MIT licence.** | `LICENSE` file. |
-| OC-02 | **CI builds and tests on every push to `main` and every pull request** in `Release`; `Debug` runs locally. A change to Markdown alone starts no run. | `.github/workflows/dotnet-desktop.yml` ([AD-08](09-architecture-decisions.md#ad-08--the-ci-builds-release-only)). |
+| OC-02 | **CI builds and tests once a night on `main`**, in `Release`. A pull request starts nothing on GitHub; it is checked locally in `Debug` before the merge. | `.github/workflows/nightly.yml`, which calls `dotnet-desktop.yml` ([AD-08](09-architecture-decisions.md#ad-08--the-ci-builds-release-only)). |
 | OC-03 | **A run that finds no test is a failure.** Test projects must be part of the solution. | Two guards in the workflow ([AD-05](09-architecture-decisions.md#ad-05--a-green-ci-run-must-mean-that-tests-ran-and-the-whitespace-is-checked)). |
 | OC-04 | **The weekly security review is a copy of a template** that is maintained outside this repository and must not be changed. | Not enforced in this repository; the header comments say a differing copy is reported by a check outside it ([AD-09](09-architecture-decisions.md#ad-09--a-weekly-review-reports-vulnerable-packages)). |
 | OC-05 | **No versioning and no release artefact:** no `<Version>`, no package, no publish step. | — |
@@ -33,5 +33,5 @@ chapter: a constraint nobody enforces is a wish.
 | CV-01 | **CRLF line endings** in the working tree; git stores text files with LF and checks them out with CRLF. | `.gitattributes` (`* text=auto eol=crlf`) and `end_of_line = crlf` in `.editorconfig` ([AD-13](09-architecture-decisions.md#ad-13--git-normalises-line-endings)). |
 | CV-02 | **Code style follows `tprog-framework`.** | **The build:** `EnforceCodeStyleInBuild` and `TreatWarningsAsErrors` in `Directory.Build.props`, plus the `TPROG` rules of `TProg.Framework.Analyzers` in every project ([AD-10](09-architecture-decisions.md#ad-10--analyzers-and-warnings-as-errors-apply-to-every-project)). The CI additionally runs `dotnet format whitespace --verify-no-changes`. Options without a severity remain review-only. |
 | CV-03 | **The user interface is German**, numbers are formatted for `de-DE`. | Convention; the German texts are literals in the views ([AD-07](09-architecture-decisions.md#ad-07--the-user-interface-is-german)). |
-| CV-04 | Workflow names carry no version number; the badge in the README depends on the name `.NET Desktop` and the file `dotnet-desktop.yml`. | Convention. |
+| CV-04 | Workflow names carry no version number; the badge in the README depends on the file `nightly.yml`, which calls `dotnet-desktop.yml` by its file name. | Convention. |
 | CV-05 | Comments in code, configuration and workflows are English. | Convention. |

@@ -41,9 +41,9 @@ dotnet test -c Debug --no-build
 ```
 
 Eine Windows-Maschine ist erforderlich, weil die Anwendung auf WPF aufsetzt. Dieselben Schritte
-laufen in der CI in `Release`; `Debug` prüft der lokale Build. Ein Pull Request baut nur, getestet wird
-einmal je Nacht auf `main` (`.github/workflows/nightly.yml`, Framework-AD-38). Ändert ein Pull Request
-nur Markdown, läuft die CI nicht. Die CI prüft zusätzlich vor dem Restore, dass jedes Testprojekt in der Solution liegt, und
+laufen auf GitHub einmal je Nacht auf `main` in `Release` (`.github/workflows/nightly.yml`,
+Framework-AD-38). Ein Pull Request startet dort nichts; er wird vor dem Merge lokal in `Debug` geprüft
+(Framework-AD-46). Das Nightly prüft zusätzlich vor dem Restore, dass jedes Testprojekt in der Solution liegt, und
 wird rot, wenn ein Testlauf null Tests ergibt. Ein neues Testprojekt braucht dafür
 `<IsTestProject>true</IsTestProject>` in seiner `.csproj`.
 
