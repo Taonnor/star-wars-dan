@@ -5,6 +5,10 @@
 # vulnerability that becomes known later is reported in a repository without
 # commits too.
 #
+# With -Abgekuendigt it lists the deprecated packages instead, and only the
+# direct ones: a deprecated transitive package can be replaced only by the
+# package that brings it.
+#
 # This file is a copy of a template that is maintained outside this
 # repository. Do not change the copy; a copy that differs is reported.
 #
@@ -12,14 +16,17 @@
 #
 # Exit 0: no finding. Exit 1: findings; stdout carries one line per package and
 # version: the issue title, a tab, the severity, a tab, the advisory links
-# separated by spaces. Exit 2: listing failed or its output is unexpected -
-# never a finding.
+# separated by spaces. With -Abgekuendigt: one line per package with the issue
+# title, the versions, the reasons and the successors, each separated by a tab;
+# the successors are empty if NuGet names none. Exit 2: listing failed or its
+# output is unexpected - never a finding.
 #
-# Usage:  sicherheit-faellig.ps1 [-Datei <file>]
+# Usage:  sicherheit-faellig.ps1 [-Abgekuendigt] [-Datei <file>]
 #         -Datei replaces the call to dotnet list package with its saved JSON
 #         output, to try the script by hand.
 
 param(
+    [switch] $Abgekuendigt,
     [string] $Datei
 )
 
@@ -44,6 +51,19 @@ trap {
     Scheitern "unerwarteter Fehler: $_"
 }
 
+if ($Abgekuendigt) {
+    $auswahl = @('--deprecated')
+    $arten = @('topLevelPackages')
+    $merkmal = 'deprecationReasons'
+    $sache = 'Pakete mit Abkuendigung (nur direkte)'
+}
+else {
+    $auswahl = @('--vulnerable', '--include-transitive')
+    $arten = @('topLevelPackages', 'transitivePackages')
+    $merkmal = 'vulnerabilities'
+    $sache = 'Pakete mit bekannter Sicherheitsluecke'
+}
+
 if ($Datei) {
     if (-not (Test-Path -LiteralPath $Datei -PathType Leaf)) {
         Scheitern "nicht gefunden: $Datei"
@@ -55,7 +75,7 @@ else {
     # audit, and under TreatWarningsAsErrors that fails exactly when a package
     # is vulnerable. With --format json an unreachable source ends in a
     # non-zero exit code; the plain text output would retry instead.
-    $json = (& dotnet list package --vulnerable --include-transitive --format json --no-restore) -join "`n"
+    $json = (& dotnet list package @auswahl --format json --no-restore) -join "`n"
     if ($LASTEXITCODE -ne 0) {
         Scheitern "dotnet list package scheiterte (Exit $LASTEXITCODE)"
     }
@@ -94,19 +114,44 @@ foreach ($projekt in @($daten.projects)) {
     }
     foreach ($framework in @($projekt.frameworks)) {
         $pakete = @()
-        foreach ($art in 'topLevelPackages', 'transitivePackages') {
+        foreach ($art in $arten) {
             if (Hat $framework $art) {
                 $pakete += @($framework.$art)
             }
         }
         foreach ($paket in $pakete) {
-            if (-not (Hat $paket 'vulnerabilities') -or @($paket.vulnerabilities).Count -eq 0) {
+            if (-not (Hat $paket $merkmal) -or @($paket.$merkmal).Count -eq 0) {
                 continue
             }
             $id = $paket.id
             $version = $paket.resolvedVersion
             if ($id -cnotmatch '^[A-Za-z0-9._-]+\z' -or $version -cnotmatch '^[A-Za-z0-9.+-]+\z') {
                 Scheitern "unerwarteter Paketname oder Version: $id $version"
+            }
+            if ($Abgekuendigt) {
+                if (-not $befunde.ContainsKey($id)) {
+                    $befunde[$id] = [pscustomobject]@{
+                        Versionen = [System.Collections.Generic.SortedSet[string]]::new()
+                        Gruende = [System.Collections.Generic.SortedSet[string]]::new()
+                        Nachfolger = [System.Collections.Generic.SortedSet[string]]::new()
+                    }
+                }
+                $eintrag = $befunde[$id]
+                [void] $eintrag.Versionen.Add($version)
+                foreach ($grund in @($paket.deprecationReasons)) {
+                    if ($grund -cnotmatch '^[A-Za-z]+\z') {
+                        Scheitern "unerwarteter Grund bei ${id}: $grund"
+                    }
+                    [void] $eintrag.Gruende.Add($grund)
+                }
+                if (Hat $paket 'alternativePackage') {
+                    $nachfolger = $paket.alternativePackage.id
+                    if ($nachfolger -cnotmatch '^[A-Za-z0-9._-]+\z') {
+                        Scheitern "unerwarteter Nachfolger bei ${id}: $nachfolger"
+                    }
+                    [void] $eintrag.Nachfolger.Add($nachfolger)
+                }
+                continue
             }
             $schluessel = "$id $version"
             if (-not $befunde.ContainsKey($schluessel)) {
@@ -132,13 +177,17 @@ foreach ($projekt in @($daten.projects)) {
 }
 
 if ($befunde.Count -eq 0) {
-    [Console]::Error.WriteLine("${name}: keine Pakete mit bekannter Sicherheitsluecke")
+    [Console]::Error.WriteLine("${name}: keine $sache")
     exit 0
 }
 
-[Console]::Error.WriteLine("${name}: $($befunde.Count) Paket(e) mit bekannter Sicherheitsluecke")
+[Console]::Error.WriteLine("${name}: $($befunde.Count) $sache")
 foreach ($schluessel in ($befunde.Keys | Sort-Object)) {
     $eintrag = $befunde[$schluessel]
+    if ($Abgekuendigt) {
+        "Abgekuendigtes Paket: $schluessel`t$($eintrag.Versionen -join ' ')`t$($eintrag.Gruende -join ' ')`t$($eintrag.Nachfolger -join ' ')"
+        continue
+    }
     "Sicherheitsluecke: $schluessel`t$($eintrag.Schwere)`t$($eintrag.Links -join ' ')"
 }
 exit 1

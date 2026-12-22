@@ -4,7 +4,9 @@ name: Security review
 # "dringend". The restore of the nightly run audits the packages as well, but
 # only after a new commit on main; this review runs every week, so a
 # vulnerability that becomes known later is reported in a repository without
-# commits too. A review, not a check: it cannot block anything.
+# commits too. Direct packages that their owner has deprecated are reported as
+# well, labelled "technische-schuld". A review, not a check: it cannot block
+# anything.
 #
 # This file is a copy of a template that is maintained outside this
 # repository. Do not change the copy; a copy that differs is reported.
@@ -105,4 +107,59 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
         }
         Write-Output "::notice::$($zeilen.Count) Paket(e) mit bekannter Sicherheitsluecke gemeldet."
+        exit 0
+
+    # After the vulnerabilities, so that a failure here cannot hide them.
+    - name: List deprecated packages
+      id: abkuendigung
+      shell: pwsh
+      run: |
+        $befunde = & ./.github/scripts/sicherheit-faellig.ps1 -Abgekuendigt
+        $rc = $LASTEXITCODE
+        switch ($rc) {
+          0 { exit 0 }
+          1 {
+            $datei = Join-Path $env:RUNNER_TEMP 'abkuendigungen.txt'
+            Set-Content -LiteralPath $datei -Value $befunde -Encoding utf8NoBOM
+            "datei=$datei" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8NoBOM
+            exit 0
+          }
+          default { exit $rc }
+        }
+
+    # One issue per package; the title carries no version, so raising a
+    # deprecated package does not open a second issue. An issue closed as "not
+    # planned" is a decision to keep the package and is not opened again.
+    - name: Create issues for deprecated packages
+      if: ${{ steps.abkuendigung.outputs.datei != '' }}
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BEFUNDE: ${{ steps.abkuendigung.outputs.datei }}
+      run: |
+        $bekannt = @(gh issue list --repo $env:GITHUB_REPOSITORY --state all --limit 1000 --json title,labels,state,stateReason --jq '.[] | select(any(.labels[]; .name == "technische-schuld")) | select(.state == "OPEN" or .stateReason == "NOT_PLANNED") | .title')
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $zeilen = @(Get-Content -LiteralPath $env:BEFUNDE)
+        foreach ($zeile in $zeilen) {
+          $titel, $versionen, $gruende, $nachfolger = $zeile -split "`t", 4
+          if ($bekannt -ccontains $titel) {
+            "Schon offen oder abgelehnt: $titel"
+            continue
+          }
+          $ersatz = if ($nachfolger) { "Nachfolger laut NuGet: $nachfolger" } else { 'NuGet nennt keinen Nachfolger.' }
+          $text = @(
+            'Ein NuGet-Paket, das dieses Repo direkt einbindet, ist abgekuendigt.'
+            ''
+            "- Version: $versionen"
+            "- Grund laut NuGet: $gruende"
+            "- $ersatz"
+            ''
+            'Was zu tun ist: das Paket durch den Nachfolger ersetzen oder auf eine Version heben, die nicht abgekuendigt ist. Soll es bleiben, dieses Issue als `not planned` schliessen; dann wird es nicht wieder gemeldet.'
+            ''
+            'Angelegt vom Workflow `sicherheits-nachschau.yml`.'
+          ) -join "`n"
+          gh issue create --repo $env:GITHUB_REPOSITORY --title $titel --label technische-schuld --body $text
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+        }
+        Write-Output "::notice::$($zeilen.Count) abgekuendigte(s) Paket(e) gefunden."
         exit 0
