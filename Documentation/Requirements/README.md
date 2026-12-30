@@ -34,8 +34,8 @@ Administration mit eigenem Maßstab. Der Tausch der Datenquelle ist ein Thema de
 
 ## Quelle
 
-Jedes Feature nennt, woraus es folgt: einen Eintrag des [Product Brief](../Product/README.md). Die
-Zeile steht im Kommentarblock direkt über den Feature-Tags:
+Jedes Feature nennt, woraus es folgt: einen Eintrag der [Gründe](../Product/gruende.md), die aus dem
+[Product Brief](../Product/README.md) gezogen sind. Die Zeile steht im Kommentarblock direkt über den Feature-Tags:
 
 ```
 # Quelle: PB-02

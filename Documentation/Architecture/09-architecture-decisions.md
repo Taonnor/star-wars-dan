@@ -344,7 +344,7 @@ but the application folder would still decide what is found.
 
 ## AD-15 — The list takes its look from the framework
 
-**Status:** in effect since 2026-12-30 (decision of the maintainer, [#45](https://github.com/Taonnor/star-wars-dan/issues/45)) · **Affects:** `PersonListView`
+**Status:** in effect since 2026-12-30 (decision of the maintainer, [#45](https://github.com/Taonnor/star-wars-dan/issues/45)) · **Affects:** `PersonListView` · **Follows from:** `LIS-15`, [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
 
 **Context.** The person list was a `ListView` with styles of its own for the list and its rows, from a time when the
 framework had no style for lists. That style showed no keyboard focus: the tab key landed on a row, and only the
