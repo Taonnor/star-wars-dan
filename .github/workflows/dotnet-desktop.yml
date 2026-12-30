@@ -21,7 +21,7 @@ jobs:
     - name: Install .NET Core
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 10.0.x
+        dotnet-version: 11.0.x
 
     # A test project that is not part of the solution silently never runs: dotnet test
     # then finds zero test files and still reports success. The TreatNoTestsAsError
