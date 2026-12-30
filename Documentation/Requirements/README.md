@@ -95,7 +95,8 @@ laufenden Fenster geprüft ist, sagt das ein Kommentar im Szenario.
 
 **Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an das Testprojekt gebunden;
 neue Tests nennen nur die Kennung des Szenarios, das sie prüfen. Die vorhandenen Tests prüfen einzelne
-ViewModels, das Lesen des Geburtsjahrs und den Datenzugriff und folgen nur wenigen der hier
+ViewModels, das Lesen des Geburtsjahrs, den Datenzugriff und an den Ansichten den sichtbaren Tastaturfokus
+und die Lesbarkeit des Geschlechts und folgen nur wenigen der hier
 beschriebenen Abläufe. Welche Teile von Tests berührt werden und wo die Lücken liegen, steht in
 [Architekturkapitel 10](../Architecture/10-quality-requirements.md) und im
 [Testkonzept](../Testing/README.md).

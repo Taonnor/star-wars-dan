@@ -29,7 +29,7 @@ gegen eine andere Quelle austauschen, ohne die übrigen Projekte anzufassen. Die
 | `TProg.StarWarsDan.Domain` | Domänenmodelle |
 | `TProg.StarWarsDan.Data.Api` | Abstraktion des Datenzugriffs — die Naht, an der die Quelle getauscht wird |
 | `TProg.StarWarsDan.Data.Swapi` | Konkrete Anbindung an die SWAPI |
-| `TProg.StarWarsDan.Test` | Tests zu Domäne, ViewModels und Datenzugriff |
+| `TProg.StarWarsDan.Test` | Tests zu Domäne, ViewModels, Ansichten und Datenzugriff |
 
 ## Bauen und Testen
 
@@ -40,7 +40,8 @@ dotnet build -c Debug --no-restore
 dotnet test -c Debug --no-build
 ```
 
-Eine Windows-Maschine ist erforderlich, weil die Anwendung auf WPF aufsetzt. Dieselben Schritte
+Eine Windows-Maschine ist erforderlich, weil die Anwendung auf WPF aufsetzt. Sie muss beim Testlauf
+entsperrt sein: Die Tests der Ansichten brauchen ein aktives Fenster. Dieselben Schritte
 laufen auf GitHub einmal je Nacht auf `main` in `Release` (`.github/workflows/nightly.yml`,
 Framework-AD-38). Ein Pull Request startet dort nichts; er wird vor dem Merge lokal in `Debug` geprüft
 (Framework-AD-46). Das Nightly prüft zusätzlich vor dem Restore, dass jedes Testprojekt in der Solution liegt, und
