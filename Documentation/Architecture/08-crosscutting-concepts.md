@@ -13,16 +13,17 @@ dialog writes into the very objects the provider returned.
 
 MEF with `[Export]` and `[ImportingConstructor]`: `SwapiPersonProvider` as `IPersonProvider`,
 `PersonListViewModel` as `IPersonListViewModel`, `MainScreenViewModel` as itself. The container is a
-`MefContainer` of the framework, created with its defaults — assembly root `TProg`, patterns `.*.exe` and
-`.*.dll`. The catalogue holds every `TProg.*.dll` in the application folder; the `.exe` pattern is
-passed on but not applied (`MefInitialization.GetAssemblyCatalog`). Services of the framework (`ISplashScreenService`, `IApplicationResourceService`,
+`MefContainer` of the framework, created with its default, the assembly prefix
+`TProg`. The catalogue holds every `TProg.*.dll` in the application folder
+(`MefInitialization.GetAssemblyCatalog`); a file that cannot be read, or a search without any component,
+ends the start with a `CompositionException`. Services of the framework (`ISplashScreenService`, `IApplicationResourceService`,
 `IDialogService`) are resolved from the same container. A part whose import has no export (for example
 `IPersonProvider` without `Data.Swapi`) fails already in the `MefContainer` constructor, through
 `MefInitialization.CheckMefConsistency`, with a `CompositionException` ("Importing Error. Exactly one
 export of type … expected"); that happens in `App.OnStartup`, outside the `try`/`catch` of
-`OnStarted`. A missing framework service is requested through `GetExportedValue`, which throws an
-exception instead of returning `null`; the `?? throw new InvalidOperationException(…)` branches of the
-bootstrapper are therefore practically never reached (a known issue of the framework).
+`OnStarted`. A missing framework service is requested through `GetExportedValue`, which returns
+`null`; the `?? throw new InvalidOperationException(…)` branches of the bootstrapper turn that into a
+message that names the service.
 
 ## 8.3 Error Handling
 
@@ -58,7 +59,11 @@ in this repository.
   that come from the SWAPI, such as the birth year `19BBY`, stay untranslated.
 * **Double click** is attached through behaviors (`Microsoft.Xaml.Behaviors`, a transitive dependency
   of the framework package, [AD-06](09-architecture-decisions.md#ad-06--the-behaviors-package-comes-transitively-through-the-framework)).
-* **Style:** the list uses brushes of the framework style; hover and selection have colours of their own.
+* **Style:** the views bring no style of their own. The list, the text boxes and the combo box take the
+  implicit styles of the framework, including hover, selection and the ring that shows the keyboard focus
+  ([AD-15](09-architecture-decisions.md#ad-15--the-list-takes-its-look-from-the-framework)).
+* **Keyboard focus:** a `ContentControl` that only carries content sets `Focusable="False"`; otherwise the
+  tab key would stop on an area that shows no focus.
 
 ## 8.7 Testability
 
@@ -87,10 +92,8 @@ Two things work by name, not by registration. Neither is checked at build time.
   model without a view, or a `FrameworkElement` ending with `View` without a view model, aborts the
   start (`InvalidOperationException`, "Could not create viewmodel/view mapping").
 * **Resource dictionaries.** The same call merges every `.xaml` dictionary under `Assets/` of every
-  `TProg*` assembly into the application resources. That is the only way `StarWarsDanListViewStyles.xaml`
-  reaches the running application: the merge in `PersonListView.xaml` sits under `d:` and applies only
-  at design time.
+  `TProg*` assembly into the application resources. The styles of the framework reach the views
+  this way; this repository has no dictionary of its own.
 
 Consequence: a rename that breaks a pair is noticed only at run time (at start, for views and view
-models); a dictionary moved out of `Assets/` is no longer merged, and `PersonListView` refers to its
-style `StarWarsListView` with `StaticResource`, so the failure shows when the view is created.
+models); a dictionary placed outside `Assets/` is not merged.

@@ -107,3 +107,18 @@ Funktionalität: Eine Person bearbeiten
     Wenn ich die Anwendung beende und neu starte
     Dann zeigt die Person wieder die Größe, die die Datenquelle liefert
     # Begründung: Mit der temporären Sicherung ist nur eine Sicherung für die Dauer des Programmlaufs gemeint (README, Annahmen)
+
+  @BEA-13
+  Szenario: Das Geschlecht im Dialog lesen
+    Wenn ich den Dialog zu einer Person öffne und die Auswahl beim Geschlecht aufklappe
+    Dann steht helle Schrift auf dunklem Grund, im Feld und in der aufgeklappten Liste
+    # Herkunft: Das Aussehen des Auswahlfelds kommt aus der Basis der Anwendung (dem Framework), nicht aus diesem Repo.
+    # Seine Anforderungen: ERS-22 in `tprog-framework`
+
+  @BEA-14
+  Szenario: Im Dialog mit der Tabulatortaste nie auf einer unsichtbaren Stelle landen
+    Angenommen ich habe den Dialog zu einer Person geöffnet
+    Wenn ich mit der Tabulatortaste durch den Dialog gehe
+    Dann sehe ich an jeder Stelle, wo ich bin
+    # Herkunft: Der sichtbare Fokus kommt aus der Basis der Anwendung (dem Framework), nicht aus diesem Repo.
+    # Seine Anforderungen: ERS-32 in `tprog-framework`

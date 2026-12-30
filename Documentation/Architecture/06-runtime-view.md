@@ -32,9 +32,9 @@ sequenceDiagram
   bootstrapper is built in `App.OnStartup`, checks every import of the catalogue
   (`MefInitialization.CheckMefConsistency`) and throws a `CompositionException` ("Importing Error.
   Exactly one export of type … expected …"). A framework service that is missing is requested in
-  `OnStarted` through `GetExportedValue`; its documentation says an exception is thrown if there is
-  not exactly one export, so the `?? throw new InvalidOperationException(…)` branches of the
-  bootstrapper are practically never reached (`R-10`).
+  `OnStarted` through `GetExportedValue`, which returns `null` if nobody offers it; the
+  `?? throw new InvalidOperationException(…)` branches of the bootstrapper then name the missing service
+  (`R-10`).
 * The window is shown **before** the data is loaded, so that it appears at once and fills later. The
   splash screen closes on `ContentRendered`, which is independent of the loading.
 * `PersonListViewModel` copies the list of the provider when `PersonsChanged` is raised and

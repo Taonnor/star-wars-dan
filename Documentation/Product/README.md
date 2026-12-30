@@ -25,7 +25,8 @@ Person. Änderungen gelten nur während der Laufzeit.
 ### PB-03 Abgabe einer Aufgabe
 
 Die Anwendung entstand als Lösung einer vorgegebenen Spezifikation. Der Abschnitt „Hinweise zur
-Abgabe“ in der README bleibt unverändert.
+Abgabe“ in der README bleibt unverändert. Ausgenommen sind die Laufzeitversion und ihr Link: Sie folgen
+der .NET-Version des Repos.
 
 ## Vision und Roadmap
 

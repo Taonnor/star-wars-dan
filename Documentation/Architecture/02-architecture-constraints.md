@@ -7,7 +7,7 @@ chapter: a constraint nobody enforces is a wish.
 
 | ID | Constraint | Enforced by |
 | --- | --- | --- |
-| TC-01 | **The workspace's long-term-support .NET version** is the target of every project; the exact version is `TProgDotNetVersion` in `Directory.Build.props`. The WPF projects (`App`, `Ui`) and the test project, which references them, append `-windows`; `Domain`, `Data.Api` and `Data.Swapi` stay platform neutral. | Compiler; the SDK is pinned in `global.json` ([AD-11](09-architecture-decisions.md#ad-11--the-net-version-is-defined-in-one-place)). |
+| TC-01 | **The .NET version of the workspace** is the target of every project; the exact version is `TProgDotNetVersion` in `Directory.Build.props`. The WPF projects (`App`, `Ui`) and the test project, which references them, append `-windows`; `Domain`, `Data.Api` and `Data.Swapi` stay platform neutral. | Compiler; the SDK is pinned in `global.json` ([AD-11](09-architecture-decisions.md#ad-11--the-net-version-is-defined-in-one-place)). |
 | TC-02 | **Windows with WPF.** The application is a `WinExe`; the test project targets Windows as well. | Compiler; the CI runs on `windows-latest`. |
 | TC-03 | **The framework packages `TProg.Framework.Core`, `Mvvm`, `Style` and `Wpf`** supply the MVVM base, the window shell, dialogs, style and error reporting; `TProg.Framework.Analyzers` is a build-time package. The versions are in the `.csproj` files. | `PackageReference`; the packages come from `nuget/` ([AD-04](09-architecture-decisions.md#ad-04--the-framework-packages-come-from-the-nuget-folder-of-the-repository)). |
 | TC-04 | **Composition with MEF** (`System.ComponentModel.Composition`, referenced directly in `App`, `Ui` and `Data.Swapi`). The catalogue is built from the application folder by the name prefix `TProg`; every assembly with exports must carry that prefix and lie next to the executable. | Runtime. Nothing at build time checks it ([AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder), `R-10`). |
@@ -24,7 +24,7 @@ chapter: a constraint nobody enforces is a wish.
 | OC-03 | **A run that finds no test is a failure.** Test projects must be part of the solution. | Two guards in the workflow ([AD-05](09-architecture-decisions.md#ad-05--a-green-ci-run-must-mean-that-tests-ran-and-the-whitespace-is-checked)). |
 | OC-04 | **The weekly security review is a copy of a template** that is maintained outside this repository and must not be changed. | Not enforced in this repository; the header comments say a differing copy is reported by a check outside it ([AD-09](09-architecture-decisions.md#ad-09--a-weekly-review-reports-vulnerable-packages)). |
 | OC-05 | **No versioning and no release artefact:** no `<Version>`, no package, no publish step. | — |
-| OC-06 | **The README section "Hinweise zur Abgabe" stays unchanged.** It is the original submission text and records decisions that are recorded nowhere else. | Convention; the documentation work did not touch it. |
+| OC-06 | **The README section "Hinweise zur Abgabe" stays unchanged.** It is the original submission text and records decisions that are recorded nowhere else. The runtime version and its link are the exception: they follow `TProgDotNetVersion` ([AD-11](09-architecture-decisions.md#ad-11--the-net-version-is-defined-in-one-place)). | Convention; the documentation work did not touch it. |
 
 ## 2.3 Conventions
 

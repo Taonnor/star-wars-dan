@@ -317,8 +317,7 @@ would depend on each machine's `core.autocrlf`.
 **Status:** in effect · **Affects:** `StarWarsDanBootstrapper`, `App.csproj`
 
 **Context.** The bootstrapper builds a `MefContainer`. The default of the container is the assembly
-root `TProg` with the patterns `.*.exe` and `.*.dll`; the catalogue holds every `TProg.*.dll` in the
-application folder, the `.exe` pattern is passed on but not applied
+prefix `TProg`; the catalogue holds every `TProg.*.dll` in the application folder
 (`MefInitialization.GetAssemblyCatalog`). Since version 3.1.1 of the core package the
 catalogue is built from the application folder, not from the working directory, so a start through a
 shortcut with another "start in" folder still finds its parts (commit message of the package raise).
@@ -333,8 +332,33 @@ next to the executable.
   output, shows up only at start. A part whose import finds no export fails in the `MefContainer`
   constructor with a `CompositionException` (`MefInitialization.CheckMefConsistency`), before
   `OnStarted` and outside its `try`/`catch` (`R-10`).
+* A file with the prefix that cannot be read as an assembly ends the start the same way, with its path in the
+  message.
 * It forces the direct reference of `App` to `Data.Swapi` ([AD-01](#ad-01--data-access-sits-behind-ipersonprovider)).
 
 **Alternatives considered.** Not recorded. Reconstructed, not found in the repository: the constructor
-`MefContainer(assemblyRoot, applicationPattern, assemblyPattern)` of the framework takes a prefix of
-one's own; it would narrow the catalogue, but the application folder would still decide what is found.
+`MefContainer(assemblyPrefix)` of the framework takes a prefix of one's own; it would narrow the catalogue,
+but the application folder would still decide what is found.
+
+---
+
+## AD-15 — The list takes its look from the framework
+
+**Status:** in effect since 2026-12-30 (decision of the maintainer, [#45](https://github.com/Taonnor/star-wars-dan/issues/45)) · **Affects:** `PersonListView`
+
+**Context.** The person list was a `ListView` with styles of its own for the list and its rows, from a time when the
+framework had no style for lists. That style showed no keyboard focus: the tab key landed on a row, and only the
+black default frame of WPF marked it, on a dark ground. The framework has since brought a style for `ListBox` with
+hover, selection and a focus ring.
+
+**Decision.** The list is a `ListBox` without a style of its own and takes the implicit style of
+`TProg.Framework.Style`. `StarWarsDanListViewStyles.xaml` is gone.
+
+**Consequences.**
+
+* The keyboard focus is visible, and the list looks like the lists of the other applications on the framework.
+* The greys of hover and selection and the spacing of the rows come from the framework and change with it.
+* A list with columns would need a `ListView` again, and with it a style of its own or one in the framework.
+
+**Alternatives considered.** Keeping the `ListView` and adding a focus ring to its own style — rejected: it would
+repeat what the framework offers, and an example application should show how to use it.

@@ -62,8 +62,8 @@ Einen Test, der die Kennungen gegen die Tabelle prüft, gibt es hier nicht.
 | Kürzel | Datei | Höchste vergebene Nummer |
 | --- | --- | --- |
 | `STA` | [`EndUser/start-und-laden.feature`](EndUser/start-und-laden.feature) | 5 |
-| `LIS` | [`EndUser/personenliste-und-kennzahlen.feature`](EndUser/personenliste-und-kennzahlen.feature) | 14 |
-| `BEA` | [`EndUser/person-bearbeiten.feature`](EndUser/person-bearbeiten.feature) | 12 |
+| `LIS` | [`EndUser/personenliste-und-kennzahlen.feature`](EndUser/personenliste-und-kennzahlen.feature) | 15 |
+| `BEA` | [`EndUser/person-bearbeiten.feature`](EndUser/person-bearbeiten.feature) | 14 |
 | `FEH` | [`EndUser/fehler-und-beenden.feature`](EndUser/fehler-und-beenden.feature) | 6 |
 
 ## Tags

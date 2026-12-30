@@ -61,7 +61,8 @@ MIT — siehe [`LICENSE`](LICENSE).
 
 *Der folgende Teil ist der ursprüngliche Inhalt dieser README aus dem Workshop-Kontext. Er
 dokumentiert Entscheidungen, die sich nirgendwo sonst nachlesen lassen, und bleibt deshalb
-unverändert erhalten.*
+unverändert erhalten. Nur die Laufzeitversion samt Link im letzten Abschnitt folgt der .NET-Version
+des Repos.*
 
 ## Abweichungen von der Spezifikation
 
@@ -79,4 +80,4 @@ AK: Beim Klick auf eine Person wird ein modaler Dialog mit den folgenden Daten a
 
 ## Hinweise zum starten der Applikation ohne Visual Studio und installierten SDK
 
-- .NET Desktop Runtime 10.0 herunterladen & installieren (https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- .NET Desktop Runtime 11.0 herunterladen & installieren (https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
