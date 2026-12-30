@@ -75,41 +75,90 @@ public class PersonListViewModelTests
     }
 
     /// <summary>
-    /// A decimal birth year counts with its value on every machine, written with a point or a comma.
+    /// A decimal birth year counts with its value, written with a point or a comma, with German regional settings.
     /// </summary>
     [Test]
+    [Category("LIS-08")]
     [SetCulture("de-DE")]
     public void AveragePersonBirthYears_DecimalYearsInGermanCulture_CountWithTheirValue()
-        => this.AssertAverageBirthYear(30.5, "41.9BBY", "19,1BBY");
+    {
+        // Arrange
+        List<Person> persons = CreatePersons("41.9BBY", "19,1BBY");
 
-    /// <inheritdoc cref="AveragePersonBirthYears_DecimalYearsInGermanCulture_CountWithTheirValue"/>
+        // Act
+        this.viewModel.Persons = persons;
+
+        // Assert
+        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(30.5).Within(1e-9));
+    }
+
+    /// <summary>
+    /// A decimal birth year counts with its value, written with a point or a comma, with English regional settings.
+    /// </summary>
     [Test]
+    [Category("LIS-08")]
     [SetCulture("en-US")]
     public void AveragePersonBirthYears_DecimalYearsInEnglishCulture_CountWithTheirValue()
-        => this.AssertAverageBirthYear(30.5, "41.9BBY", "19,1BBY");
+    {
+        // Arrange
+        List<Person> persons = CreatePersons("41.9BBY", "19,1BBY");
+
+        // Act
+        this.viewModel.Persons = persons;
+
+        // Assert
+        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(30.5).Within(1e-9));
+    }
 
     /// <summary>
     /// A missing or unreadable birth year does not count.
     /// </summary>
     [Test]
+    [Category("LIS-09")]
     public void AveragePersonBirthYears_MissingOrUnreadableYears_DoNotCount()
-        => this.AssertAverageBirthYear(21, "19BBY", "23BBY", "abc", string.Empty);
+    {
+        // Arrange
+        List<Person> persons = CreatePersons("19BBY", "23BBY", "abc", string.Empty);
+
+        // Act
+        this.viewModel.Persons = persons;
+
+        // Assert
+        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(21).Within(1e-9));
+    }
 
     /// <summary>
     /// The birth year "unknown" does not count.
     /// </summary>
     [Test]
+    [Category("LIS-07")]
     public void AveragePersonBirthYears_UnknownYear_DoesNotCount()
-        => this.AssertAverageBirthYear(21, "19BBY", "23BBY", "unknown");
+    {
+        // Arrange
+        List<Person> persons = CreatePersons("19BBY", "23BBY", "unknown");
+
+        // Act
+        this.viewModel.Persons = persons;
+
+        // Assert
+        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(21).Within(1e-9));
+    }
 
     /// <summary>
     /// Without any known birth year the average is 0, also after a known one was shown before.
     /// </summary>
     [Test]
+    [Category("LIS-10")]
     public void AveragePersonBirthYears_OnlyUnknownYears_IsZero()
     {
-        this.AssertAverageBirthYear(19, "19BBY");
-        this.AssertAverageBirthYear(0, "unknown", "unknown");
+        // Arrange
+        this.viewModel.Persons = CreatePersons("19BBY");
+
+        // Act
+        this.viewModel.Persons = CreatePersons("unknown", "unknown");
+
+        // Assert
+        Assert.That(this.viewModel.AveragePersonBirthYears, Is.Zero);
     }
 
     /// <summary>
@@ -119,12 +168,14 @@ public class PersonListViewModelTests
     [TestCase("abc")]
     [TestCase("19ABY")]
     [TestCase("")]
+    [Category("BEA-10")]
     public void ShowDialogCommand_AcceptedWithUnreadableBirthYear_DoesNotCount(string input)
     {
         // Arrange
-        Person first = CreatePerson("19BBY");
-        Person second = CreatePerson("23BBY");
-        this.viewModel.Persons = [first, second];
+        List<Person> persons = CreatePersons("19BBY", "23BBY");
+        Person first = persons[0];
+        Person second = persons[1];
+        this.viewModel.Persons = persons;
         this.viewModel.SelectedPerson = first;
 
         List<string?> shownBirthYears = [];
@@ -140,7 +191,7 @@ public class PersonListViewModelTests
 
         using CompositionContainer container = new();
         container.ComposeExportedValue(this.mockDialogService.Object);
-        void ComposePart(IPartImportsSatisfiedNotification part) => container.SatisfyImportsOnce(part);
+        void ComposePart(IPartImportsSatisfiedNotification part) => _ = container.SatisfyImportsOnce(part);
         PartComposing.Instance.SatisfyImports += ComposePart;
 
         try
@@ -187,21 +238,10 @@ public class PersonListViewModelTests
     }
 
     /// <summary>
-    /// Creates a person of whom only the birth year matters.
+    /// Creates one person per birth year; nothing else about them matters.
     /// </summary>
-    /// <param name="birthYear">The birth year as text.</param>
-    /// <returns>The person.</returns>
-    private static Person CreatePerson(string birthYear) => new() { Name = "Luke", BirthYear = birthYear, Gender = Gender.Male };
-
-    /// <summary>
-    /// Sets persons with the given birth years and checks the average birth year.
-    /// </summary>
-    /// <param name="expected">The expected average.</param>
     /// <param name="birthYears">The birth years as text.</param>
-    private void AssertAverageBirthYear(double expected, params string[] birthYears)
-    {
-        this.viewModel.Persons = [.. birthYears.Select(CreatePerson)];
-
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(expected).Within(1e-9));
-    }
+    /// <returns>The persons.</returns>
+    private static List<Person> CreatePersons(params string[] birthYears)
+        => [.. birthYears.Select(birthYear => new Person { Name = "Luke", BirthYear = birthYear, Gender = Gender.Male })];
 }

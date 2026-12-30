@@ -10,6 +10,7 @@ Funktionalität: Die Anwendung starten und die Personen laden
   Grundlage:
     Angenommen die Datenquelle der Star-Wars-Personen (SWAPI) ist erreichbar
 
+  @STA-01
   Szenario: Die Anwendung starten
     Wenn ich die Anwendung starte
     Dann erscheint zuerst ein Startbildschirm
@@ -18,6 +19,7 @@ Funktionalität: Die Anwendung starten und die Personen laden
     Und das Hauptfenster ist das aktive Fenster
     # Begründung: Der Startbildschirm schließt sich, wenn das Fenster gezeichnet ist, nicht erst, wenn die Personen geladen sind
 
+  @STA-02
   Szenario: Die Personen erscheinen, sobald die Datenquelle geantwortet hat
     Angenommen die Anwendung ist gestartet
     Wenn die Datenquelle geantwortet hat
@@ -25,7 +27,7 @@ Funktionalität: Die Anwendung starten und die Personen laden
     Und die Kopfzeile zeigt die drei Kennzahlen zu diesen Personen
     # Begründung: Das Fenster erscheint zuerst und füllt sich danach, damit es sofort da ist
 
-  @wie-implementiert
+  @STA-03 @wie-implementiert
   Szenario: Bis die Datenquelle geantwortet hat, ist die Liste leer
     Angenommen die Anwendung ist gestartet
     Und die Datenquelle hat noch nicht geantwortet
@@ -34,7 +36,7 @@ Funktionalität: Die Anwendung starten und die Personen laden
     Und die Angabe zum Verhältnis weiblich / männlich fehlt samt Beschriftung
     # Aus dem Code abgeleitet, am Bildschirm nicht geprüft: Solange die Liste leer ist, werden die Kennzahlen nicht berechnet
 
-  @wie-implementiert @einschraenkung
+  @STA-04 @wie-implementiert @einschraenkung
   Szenario: Es wird nur die erste Antwortseite der Datenquelle gelesen
     Angenommen die Datenquelle liefert ihre Personen auf mehreren Seiten
     Wenn die Anwendung die Personen lädt
@@ -43,6 +45,7 @@ Funktionalität: Die Anwendung starten und die Personen laden
     # Bekannte Einschränkung: Der Verweis auf die nächste Seite wird gelesen, aber nicht verfolgt.
     # Siehe Architekturkapitel 11, R-03.
 
+  @STA-05
   Szenario: Der Inhalt des Hauptfensters hat eine Mindestgröße
     Wenn das Hauptfenster angezeigt wird
     Dann nimmt sein Inhalt mindestens 640 mal 320 Einheiten ein

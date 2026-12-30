@@ -34,7 +34,10 @@ public class PersonTests
         // Arrange
         Person testObject = new() { Name = "Luke", BirthYear = birthYear };
 
-        // Act and assert
-        return testObject.BirthYearBeforeYavin;
+        // Act
+        double? result = testObject.BirthYearBeforeYavin;
+
+        // Assert: against ExpectedResult
+        return result;
     }
 }

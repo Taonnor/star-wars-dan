@@ -158,7 +158,7 @@ Cosmetic. The section is kept byte for byte on purpose.
 
 **Location:** `Documentation/Requirements/` against `TProg.StarWarsDan.Test`
 
-There is no Reqnroll, no binding and no id per scenario. A change of behaviour can leave a scenario
+There is no Reqnroll and no binding; only the tests added since the ids exist name their scenario. A change of behaviour can leave a scenario
 untrue without a test turning red. See the [test concept](../Testing/README.md).
 
 **Remedy:** A project of its own, as a separate undertaking.

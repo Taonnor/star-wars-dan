@@ -12,11 +12,14 @@ is the model; this document names what the repository takes over and where it **
 ## 1. Difference from the Standard
 
 **The scenarios are not executed.** The framework and other repositories run their Gherkin scenarios as
-tests with Reqnroll, with an id per scenario and a traceability matrix. This repository has none of
-that: no Reqnroll, no bindings, no scenario ids, no check of the feature files, no matrix. The feature
-files are documentation. Whether to change that is a separate undertaking; until then a behaviour
-can change without a scenario turning red (`R-15` in
+tests with Reqnroll and build a traceability matrix. This repository has none of that: no Reqnroll, no
+bindings, no check of the feature files, no matrix. The feature files are documentation. Whether to
+change that is a separate undertaking; until then a behaviour can change without a scenario turning red (`R-15` in
 [chapter 11](../Architecture/11-technical-risks-and-technical-debt.md)).
+
+**What connects a test to its scenario is the id.** Every scenario carries one
+([Requirements](../Requirements/README.md)), and a new or changed test that checks a scenario names it
+as its category, such as `[Category("BEA-10")]`. Tests from before the ids carry none.
 
 ## 2. Test Pyramid
 
