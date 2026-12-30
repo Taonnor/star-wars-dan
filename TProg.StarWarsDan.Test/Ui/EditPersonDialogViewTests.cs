@@ -151,6 +151,7 @@ public class EditPersonDialogViewTests
             Brush? background = element switch
             {
                 Border border => border.Background,
+                Panel panel => panel.Background,
                 Control control => control.Background,
                 _ => null
             };
