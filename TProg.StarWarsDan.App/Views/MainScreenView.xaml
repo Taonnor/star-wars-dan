@@ -11,6 +11,6 @@
                                               IsDesignTimeCreatable=False}"
              mc:Ignorable="d">
     
-    <ContentControl Content="{Binding PersonListViewModel}" />
+    <ContentControl Content="{Binding PersonListViewModel}" Focusable="False" />
     
 </UserControl>
