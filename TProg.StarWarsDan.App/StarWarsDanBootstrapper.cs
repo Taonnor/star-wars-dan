@@ -22,6 +22,11 @@ namespace TProg.StarWarsDan.App;
 internal sealed class StarWarsDanBootstrapper : BootstrapperBase
 {
     /// <summary>
+    /// The name of the application, shown on the splash screen and on the main window.
+    /// </summary>
+    private const string ApplicationName = "StarWarsDan";
+
+    /// <summary>
     /// Reports the errors of start-up and of the main window.
     /// </summary>
     private readonly ErrorReporter errorReporter;
@@ -62,7 +67,7 @@ internal sealed class StarWarsDanBootstrapper : BootstrapperBase
             // Show Splash Screen
             this.splashScreenService = this.GetExportedValue<ISplashScreenService>() ??
                 throw new InvalidOperationException("The import of ISplashScreenService is null");
-            this.splashScreenService.ShowSplashScreen();
+            this.splashScreenService.ShowSplashScreen(ApplicationName);
 
             // Initialize application resources
             // The process is performance intensive
@@ -79,7 +84,7 @@ internal sealed class StarWarsDanBootstrapper : BootstrapperBase
                 throw new InvalidOperationException("The import of MainScreenViewModel is null");
 
             // Data context for main window
-            this.mainWindowViewModel = new MainWindowContext(mainScreenViewModel, "StarWarsDan");
+            this.mainWindowViewModel = new MainWindowContext(mainScreenViewModel, ApplicationName);
             this.mainWindowViewModel.RequestClosingApplication += this.CloseApplication;
 
             // The main window shows the main screen. The window works as container.

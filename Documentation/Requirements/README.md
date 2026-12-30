@@ -34,8 +34,8 @@ Administration mit eigenem Maßstab. Der Tausch der Datenquelle ist ein Thema de
 
 ## Quelle
 
-Jedes Feature nennt, woraus es folgt: einen Eintrag des [Product Brief](../Product/README.md). Die
-Zeile steht im Kommentarblock direkt über den Feature-Tags:
+Jedes Feature nennt, woraus es folgt: einen Eintrag der [Gründe](../Product/gruende.md), die aus dem
+[Product Brief](../Product/README.md) gezogen sind. Die Zeile steht im Kommentarblock direkt über den Feature-Tags:
 
 ```
 # Quelle: PB-02
@@ -62,8 +62,8 @@ Einen Test, der die Kennungen gegen die Tabelle prüft, gibt es hier nicht.
 | Kürzel | Datei | Höchste vergebene Nummer |
 | --- | --- | --- |
 | `STA` | [`EndUser/start-und-laden.feature`](EndUser/start-und-laden.feature) | 5 |
-| `LIS` | [`EndUser/personenliste-und-kennzahlen.feature`](EndUser/personenliste-und-kennzahlen.feature) | 14 |
-| `BEA` | [`EndUser/person-bearbeiten.feature`](EndUser/person-bearbeiten.feature) | 12 |
+| `LIS` | [`EndUser/personenliste-und-kennzahlen.feature`](EndUser/personenliste-und-kennzahlen.feature) | 15 |
+| `BEA` | [`EndUser/person-bearbeiten.feature`](EndUser/person-bearbeiten.feature) | 14 |
 | `FEH` | [`EndUser/fehler-und-beenden.feature`](EndUser/fehler-und-beenden.feature) | 6 |
 
 ## Tags
@@ -95,7 +95,8 @@ laufenden Fenster geprüft ist, sagt das ein Kommentar im Szenario.
 
 **Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an das Testprojekt gebunden;
 neue Tests nennen nur die Kennung des Szenarios, das sie prüfen. Die vorhandenen Tests prüfen einzelne
-ViewModels, das Lesen des Geburtsjahrs und den Datenzugriff und folgen nur wenigen der hier
+ViewModels, das Lesen des Geburtsjahrs, den Datenzugriff und an den Ansichten den sichtbaren Tastaturfokus
+und die Lesbarkeit des Geschlechts und folgen nur wenigen der hier
 beschriebenen Abläufe. Welche Teile von Tests berührt werden und wo die Lücken liegen, steht in
 [Architekturkapitel 10](../Architecture/10-quality-requirements.md) und im
 [Testkonzept](../Testing/README.md).

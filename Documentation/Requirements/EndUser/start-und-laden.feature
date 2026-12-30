@@ -14,10 +14,13 @@ Funktionalität: Die Anwendung starten und die Personen laden
   Szenario: Die Anwendung starten
     Wenn ich die Anwendung starte
     Dann erscheint zuerst ein Startbildschirm
+    Und er zeigt den Namen "StarWarsDan"
     Und das Hauptfenster erscheint mit dem Titel "StarWarsDan"
     Und der Startbildschirm schließt sich, sobald das Hauptfenster gezeichnet ist
     Und das Hauptfenster ist das aktive Fenster
     # Begründung: Der Startbildschirm schließt sich, wenn das Fenster gezeichnet ist, nicht erst, wenn die Personen geladen sind
+    # Herkunft: Der Startbildschirm kommt aus der Basis der Anwendung (dem Framework), nicht aus diesem Repo.
+    # Seine Anforderungen: STA-01 in `tprog-framework`
 
   @STA-02
   Szenario: Die Personen erscheinen, sobald die Datenquelle geantwortet hat

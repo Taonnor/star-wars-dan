@@ -16,6 +16,8 @@ Funktionalität: Die Personenliste und ihre Kennzahlen ansehen
     Und die Zeile zeigt keine weiteren Angaben
     Und die Zeile unter dem Mauszeiger ist farblich hervorgehoben
     Und die ausgewählte Zeile ist in einer anderen Farbe hervorgehoben
+    # Herkunft: Die Hervorhebung der Zeilen kommt aus der Basis der Anwendung (dem Framework), nicht aus diesem Repo.
+    # Seine Anforderungen: ERS-24 in `tprog-framework`
 
   @LIS-02 @wie-implementiert
   Szenario: Die Liste hat die Reihenfolge der Datenquelle
@@ -88,3 +90,10 @@ Funktionalität: Die Personenliste und ihre Kennzahlen ansehen
     Dann geht ihre Größe als 0 in den Mittelwert ein
     # Bekannte Einschränkung: Das Gewicht wird ebenso behandelt, und beide werden nach den Zahlenregeln des Rechners gelesen.
     # Siehe Architekturkapitel 11, R-05.
+
+  @LIS-15
+  Szenario: Im Hauptfenster mit der Tabulatortaste nie auf einer unsichtbaren Stelle landen
+    Wenn ich mit der Tabulatortaste durch das Hauptfenster gehe
+    Dann sehe ich an jeder Stelle, wo ich bin
+    # Herkunft: Der sichtbare Fokus kommt aus der Basis der Anwendung (dem Framework), nicht aus diesem Repo.
+    # Seine Anforderungen: ERS-32 in `tprog-framework`

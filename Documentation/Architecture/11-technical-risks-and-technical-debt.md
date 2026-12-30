@@ -122,7 +122,7 @@ The field is imported and assigned; only the tests mock it.
 
 **Location:** `TProg.StarWarsDan.App/StarWarsDanBootstrapper.cs` — `new MefContainer()`
 
-The prefix `TProg` and the application folder decide what is found ([AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)). A missing or renamed assembly appears only at start. A part whose import finds no export (for example `IPersonProvider` without `Data.Swapi`) fails in the `MefContainer` constructor (`MefInitialization.CheckMefConsistency`) with a `CompositionException` ("Importing Error. Exactly one export of type … expected"), in `App.OnStartup`, before `OnStarted` and outside its `try`/`catch`; what the user then sees is not determined. A missing framework service makes `GetExportedValue` throw instead of returning `null`, so the `?? throw new InvalidOperationException(…)` branches of the bootstrapper are practically never reached (a known issue of the framework).
+The prefix `TProg` and the application folder decide what is found ([AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)). A missing or renamed assembly appears only at start. A part whose import finds no export (for example `IPersonProvider` without `Data.Swapi`) fails in the `MefContainer` constructor (`MefInitialization.CheckMefConsistency`) with a `CompositionException` ("Importing Error. Exactly one export of type … expected"), in `App.OnStartup`, before `OnStarted` and outside its `try`/`catch`; what the user then sees is not determined. A missing framework service makes `GetExportedValue` return `null`; the `?? throw new InvalidOperationException(…)` branches of the bootstrapper then report it by name, inside the `try`/`catch`.
 
 **Remedy:** None needed for the size of the application.
 
@@ -150,7 +150,7 @@ the unchanged submission text and stays; this chapter records the difference.
 
 **Location:** `README.md` — section "Architekturhinweise" ("CLienten") and "Hinweise zum starten …"
 
-Cosmetic. The section is kept byte for byte on purpose.
+Cosmetic. The section is kept byte for byte on purpose, except for the runtime version and its link.
 
 **Remedy:** None, as long as the section stays unchanged.
 

@@ -26,6 +26,7 @@ as its category, such as `[Category("BEA-10")]`. Tests from before the ids carry
 | Level | State |
 | --- | --- |
 | Unit tests of the domain, view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with Moq |
+| Tests of the views in a shown window | in place for the keyboard focus and the gender in the dialog — the same project, with `TProg.Framework.Testing` |
 | Scenarios through the view model | not present |
 | Scenarios at the user interface | not present |
 
@@ -36,6 +37,11 @@ as its category, such as `[Category("BEA-10")]`. Tests from before the ids carry
 | The test project | `TProg.StarWarsDan.Test`, a folder per project under test: `App/`, `Data/`, `Domain/`, `Ui/` |
 | Access to `internal` types | `InternalsVisibleToAttribute` in `App`, `Ui` and `Data.Swapi` |
 | Test doubles | Moq mocks for `ISwapiClient`, `IPersonProvider`, `IDialogService`, `IPersonListViewModel` |
+| The WPF application of the view tests | `AssemblyWide` in the root namespace, an empty class derived from `TestApplicationSetUp` |
+| The windows of the view tests | `MainWindow` and `DialogWindow` of the framework around the view, as in the running application |
+
+`TestApplication.LoadStyles` takes styles and views only from assemblies that are already loaded. A view test
+therefore loads the assemblies it needs first; otherwise it would depend on the order of the tests.
 
 A test project declares `<IsTestProject>true</IsTestProject>` explicitly and belongs to the solution,
 or the check step of the CI fails ([AD-05](../Architecture/09-architecture-decisions.md#ad-05--a-green-ci-run-must-mean-that-tests-ran-and-the-whitespace-is-checked)).
@@ -45,14 +51,17 @@ or the check step of the CI fails ([AD-05](../Architecture/09-architecture-decis
 The commands are in the README, section "Bauen und Testen": locally in `Debug`, in the nightly run in
 `Release` with `RunConfiguration.TreatNoTestsAsError=true`. A run that finds no test is a failure.
 
+The tests of the tab key need a window that becomes active. On a locked computer they fail with a
+`TimeoutException` after `TestApplication.Timeout`.
+
 ## 5. Which Test Covers Which Feature File
 
 Per feature file, not per scenario; no tool checks it.
 
 | Feature file | Covered by | What is checked |
 | --- | --- | --- |
-| [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (key figures) | `PersonListViewModelTests`, `PersonTests` | Average height; average birth year without `BBY`, with decimals, with `unknown`, missing and unreadable values; the ratio `1:2` |
-| [`person-bearbeiten.feature`](../Requirements/EndUser/person-bearbeiten.feature) (partly) | `EditPersonDialogViewModelTests`, `PersonListViewModelTests` | The dialog title, the values copied from the person; "OK" with a birth year that is not a number |
+| [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (key figures, tab key) | `PersonListViewModelTests`, `PersonTests`, `MainScreenViewTests` | The tab key stops only where the focus is visible (LIS-15). Average height; average birth year without `BBY`, with decimals, with `unknown`, missing and unreadable values; the ratio `1:2` |
+| [`person-bearbeiten.feature`](../Requirements/EndUser/person-bearbeiten.feature) (partly) | `EditPersonDialogViewModelTests`, `PersonListViewModelTests`, `EditPersonDialogViewTests` | The gender is readable (BEA-13); the tab key stops only where the focus is visible (BEA-14). The dialog title, the values copied from the person; "OK" with a birth year that is not a number |
 | [`start-und-laden.feature`](../Requirements/EndUser/start-und-laden.feature) (partly) | `SwapiPersonProviderTests`, `PersonListViewModelTests`, `MainScreenViewModelTests` | Conversion of a person, loading through the provider, the forwarded load |
 
 ## 6. Not Covered by a Test
@@ -63,7 +72,7 @@ Everything below has no test, as the folder shows:
   start part of `start-und-laden.feature`
 * "OK" with a changed height or gender, "Abbrechen", the double click, the labels, the visual behaviour of the list
   — the rest of `person-bearbeiten.feature` and the appearance part of `personenliste-und-kennzahlen.feature`
-* An empty list, genders other than `male` and `female`, following pages
-* Every view
+* The key figures of an empty list, genders other than `male` and `female`, following pages
+* Everything else in the views: labels, layout, texts
 
 No test is ignored, and no scenario is tagged `@nicht-verifiziert`, because no scenario is bound.

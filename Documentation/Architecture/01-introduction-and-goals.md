@@ -47,7 +47,7 @@ maintainer; where nothing is recorded, the motivation says so.
 
 | Role | Expectation |
 | --- | --- |
-| The reviewer of the submission | That the stated deviations and assumptions are in the README and that the architecture matches what the README claims. The README's own section is kept unchanged; where the code differs from it, chapter 11 says so (`R-13`). |
+| The reviewer of the submission | That the stated deviations and assumptions are in the README and that the architecture matches what the README claims. The README's own section is kept unchanged except for the runtime version and its link; where the code differs from it, chapter 11 says so (`R-13`). |
 | The maintainer | That the repository shows the workspace standard and stays buildable. Single author today. |
 | The workshop participant who clones the repository | That `dotnet restore`, build and test work without setup on Windows. |
 | The user of the application | Described in the [requirements](../Requirements/README.md); one group only. |

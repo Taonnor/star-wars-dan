@@ -12,17 +12,11 @@
              mc:Ignorable="d">
 
     <UserControl.Resources>
-        <ResourceDictionary>
-            <d:ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Assets/StarWarsDanListViewStyles.xaml" />
-            </d:ResourceDictionary.MergedDictionaries>
-
-            <DataTemplate x:Key="PersonTemplate">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Name}" />
-                </StackPanel>
-            </DataTemplate>
-        </ResourceDictionary>
+        <DataTemplate x:Key="PersonTemplate">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Name}" />
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Margin="16">
@@ -39,17 +33,16 @@
             <TextBlock Text="{Binding MaleFemaleRatio, StringFormat=Verhältnis weiblich / männlich: {0}}" />
         </StackPanel>
 
-        <ListView Grid.Row="1"
-                  ItemTemplate="{StaticResource PersonTemplate}"
-                  ItemsSource="{Binding Persons}"
-                  SelectedItem="{Binding SelectedPerson}"
-                  Style="{StaticResource StarWarsListView}">
+        <ListBox Grid.Row="1"
+                 ItemTemplate="{StaticResource PersonTemplate}"
+                 ItemsSource="{Binding Persons}"
+                 SelectedItem="{Binding SelectedPerson}">
 
             <Interactivity:Interaction.Triggers>
                 <Interactivity:EventTrigger EventName="MouseDoubleClick">
                     <Interactivity:InvokeCommandAction Command="{Binding ShowDialogCommand}" />
                 </Interactivity:EventTrigger>
             </Interactivity:Interaction.Triggers>
-        </ListView>
+        </ListBox>
     </Grid>
 </UserControl>

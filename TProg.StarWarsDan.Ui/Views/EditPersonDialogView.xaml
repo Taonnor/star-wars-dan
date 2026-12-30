@@ -12,10 +12,6 @@
              Language="de-DE"
              mc:Ignorable="d">
     <UserControl.Resources>
-        <d:ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary Source="/TProg.Framework.Style;component/Assets/Colors.xaml" />
-        </d:ResourceDictionary.MergedDictionaries>
-
         <ObjectDataProvider x:Key="GenderEnumValues"
                             MethodName="GetValues"
                             ObjectType="{x:Type sys:Enum}">
@@ -27,7 +23,6 @@
         <!--  The user reads German names; the values of the enum stay as they are  -->
         <DataTemplate x:Key="GenderTemplate" DataType="{x:Type domain:Gender}">
             <TextBlock x:Name="GenderText"
-                       Foreground="{StaticResource TProg.Colors.NormalBackground}"
                        Text="{Binding}" />
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding}" Value="{x:Static domain:Gender.Female}">

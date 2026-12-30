@@ -32,11 +32,11 @@ graph TB
 | Project | Responsibility | Visibility |
 | --- | --- | --- |
 | `TProg.StarWarsDan.App` | Start point and composition root: `App`, `StarWarsDanBootstrapper`, `MainScreenViewModel` and its view | Bootstrapper and view model `internal` |
-| `TProg.StarWarsDan.Ui` | The person list and the edit dialog: view models, views, the list style | `IPersonListViewModel` is public (`Api/`), the view models are `internal` |
+| `TProg.StarWarsDan.Ui` | The person list and the edit dialog: view models and views | `IPersonListViewModel` is public (`Api/`), the view models are `internal` |
 | `TProg.StarWarsDan.Domain` | `Person` and `Gender` | public |
 | `TProg.StarWarsDan.Data.Api` | `IPersonProvider`: the persons, a `PersonsChanged` event and `LoadAsync` | public |
 | `TProg.StarWarsDan.Data.Swapi` | The SWAPI connection: `SwapiPersonProvider`, `SwapiClient`, the JSON types | `ISwapiClient` is public (`Api/`), the rest `internal` |
-| `TProg.StarWarsDan.Test` | NUnit tests of the domain, view models and data access | `IsTestProject` is set explicitly |
+| `TProg.StarWarsDan.Test` | NUnit tests of the domain, view models, views and data access; `TProg.Framework.Testing` provides the WPF application for the views | `IsTestProject` is set explicitly |
 
 **Why this structure.** The layering exists for goal 1, the exchangeable source: everything that
 knows the SWAPI is in `Data.Swapi`, everything the user interface needs of data is in `Data.Api` and
@@ -58,9 +58,8 @@ testing the provider (`R-13`).
 | --- | --- |
 | `PersonListViewModel` | Exported as `IPersonListViewModel`. Holds the copied person list, the selection and the three key figures; opens the edit dialog through a `ShowModalDialogUiCommand`; applies the result. |
 | `EditPersonDialogViewModel` | Derives from `DialogViewModelBase` with the title "Person bearbeiten"; holds height, birth year and gender of the person being edited. |
-| `PersonListView` | List and header with the key figures; the double click reaches the command through behaviors. |
+| `PersonListView` | List and header with the key figures; the list takes its look from the framework ([AD-15](09-architecture-decisions.md#ad-15--the-list-takes-its-look-from-the-framework)); the double click reaches the command through behaviors. |
 | `EditPersonDialogView` | The dialog content; shows the gender as "weiblich" / "männlich". |
-| `StarWarsDanListViewStyles.xaml` | Dark list style on the colours of the framework style. |
 
 ## 5.4 Domain, Data.Api, Data.Swapi
 

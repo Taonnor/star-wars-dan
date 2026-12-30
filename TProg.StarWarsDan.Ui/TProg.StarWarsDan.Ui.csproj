@@ -8,11 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.ComponentModel.Composition" Version="10.0.12" />
-    <PackageReference Include="TProg.Framework.Core" Version="3.1.1" />
-    <PackageReference Include="TProg.Framework.Mvvm" Version="3.2.0" />
-    <PackageReference Include="TProg.Framework.Style" Version="4.2.0" />
-    <PackageReference Include="TProg.Framework.Wpf" Version="4.2.1" />
+    <PackageReference Include="System.ComponentModel.Composition" Version="11.0.1" />
+    <PackageReference Include="TProg.Framework.Core" Version="5.0.0" />
+    <PackageReference Include="TProg.Framework.Mvvm" Version="5.0.0" />
+    <PackageReference Include="TProg.Framework.Style" Version="5.0.0" />
+    <PackageReference Include="TProg.Framework.Wpf" Version="7.0.1" />
   </ItemGroup>
 
   <ItemGroup>
