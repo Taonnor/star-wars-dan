@@ -73,7 +73,8 @@ und werden nicht als Ziel ausgegeben. Wo ein Verhalten nur aus dem Code abgeleit
 laufenden Fenster geprüft ist, sagt das ein Kommentar im Szenario.
 
 **Die Szenarien werden nicht ausgeführt.** Es gibt keine Verknüpfung zwischen den Feature-Files und
-dem Testprojekt; die vorhandenen Tests prüfen einzelne ViewModels und den Datenzugriff, nicht die
-hier beschriebenen Abläufe. Welche Teile von Tests berührt werden und wo die Lücken liegen, steht in
+dem Testprojekt; die vorhandenen Tests prüfen einzelne ViewModels, das Lesen des Geburtsjahrs und den
+Datenzugriff und folgen nur wenigen der hier beschriebenen Abläufe. Welche Teile von Tests berührt
+werden und wo die Lücken liegen, steht in
 [Architekturkapitel 10](../Architecture/10-quality-requirements.md) und im
 [Testkonzept](../Testing/README.md).

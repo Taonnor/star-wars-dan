@@ -4,7 +4,9 @@
 
 `Person` with a `Name`, `Height` (cm), `Mass` (kg), `BirthYear` as **text** (for example `19BBY` or
 `unknown`) and a `Gender` of `Female` or `Male`. The birth year stays text because the SWAPI delivers it
-in that form; the key figure parses it on demand (`R-01`). The data object is mutable, and the edit
+in that form. `Person.BirthYearBeforeYavin` reads it as a number, independently of the culture, with a point or a
+comma as the decimal separator; a text that is not such a number yields `null` and does not count in the key
+figure. The data object is mutable, and the edit
 dialog writes into the very objects the provider returned.
 
 ## 8.2 Composition

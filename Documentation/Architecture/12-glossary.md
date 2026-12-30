@@ -7,7 +7,7 @@
 | SWAPI | The public Star Wars API at `swapi.dev`, the only data source. |
 | Person | A character of the Star Wars universe with name, height, mass, birth year and gender (`Person`). |
 | Key figures | The three values over the list: average height, average birth year, ratio female / male. |
-| BBY | Suffix of a birth year in the SWAPI data. The expansion ("Before Battle of Yavin") is not explained in the repository. |
+| BBY | Suffix of a birth year in the SWAPI data: years before the Battle of Yavin (`Person.BirthYearBeforeYavin`). |
 | Edit dialog | The modal dialog "Person bearbeiten" for height, birth year and gender. |
 | Splash screen | The start screen that shows until the main window is drawn. |
 | Data source | What provides the persons; behind `IPersonProvider`, today the SWAPI. |

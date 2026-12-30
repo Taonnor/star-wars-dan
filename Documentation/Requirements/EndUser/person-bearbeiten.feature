@@ -69,13 +69,20 @@ Funktionalität: Eine Person bearbeiten
     # Bekannte Einschränkung: Aus dem Code abgeleitet, am Bildschirm nicht geprüft. Der Dialog lädt seine Werte nur, wenn sich die Auswahl ändert.
     # Siehe Architekturkapitel 11, R-04.
 
-  @wie-implementiert @einschraenkung
-  Szenario: Ein Geburtsjahr, das keine Zahl ist, stört die Berechnung
-    Wenn ich als Geburtsjahr einen Text eintrage, der ohne die Endung BBY keine Zahl ist (etwa "abc", "19ABY" oder ein leeres Feld), und "OK" wähle
-    Dann können die Kennzahlen nicht berechnet werden
-    Und es tritt ein nicht behandelter Fehler auf
-    # Bekannte Einschränkung: Der Geburtsjahr-Wert wird schon vor der Berechnung in die Person übernommen.
-    # Was der Anwender danach sieht, ist nicht ermittelt. Siehe Architekturkapitel 11, R-01.
+  Szenariogrundriss: Ein Geburtsjahr, das keine Zahl ist, zählt nicht mit
+    Angenommen die Geburtsjahre der Personen sind "19BBY" und "23BBY"
+    Und ich habe den Dialog zur ersten Person geöffnet
+    Wenn ich als Geburtsjahr "<Eingabe>" eintrage und "OK" wähle
+    Dann schließt sich der Dialog
+    Und die Kopfzeile zeigt "Durchschnittliches Geburtsjahr: 23"
+    Und der Dialog zeigt beim nächsten Öffnen dieser Person das Geburtsjahr "<Eingabe>"
+    # Begründung: Das Geburtsjahr ist freier Text, auch die Datenquelle liefert "unknown"
+
+    Beispiele:
+      | Eingabe |
+      | abc     |
+      | 19ABY   |
+      |         |
 
   @wie-implementiert
   Szenario: Ein Doppelklick ohne ausgewählte Person öffnet den Dialog trotzdem

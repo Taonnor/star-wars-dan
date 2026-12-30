@@ -39,7 +39,7 @@ the exchange touches more than one project.
 
 **Looking for what to improve next?** → [10.3](10-quality-requirements.md#103-actual-test-coverage)
 has ranked steps; [11](11-technical-risks-and-technical-debt.md) carries the findings with their
-severity, `R-01` first.
+severity.
 
 ## The Central Idea
 
@@ -81,8 +81,8 @@ be, and changed no code.
   `@wie-implementiert`; the findings are not repaired here.
 * **The decisions in [chapter 9](09-architecture-decisions.md) are inferred** from the structure they
   produced. Where the reason is not in the repository, the entry says "not recorded".
-* **What is not determined says so.** The behaviour of the framework in a few places — the fate of an
-  exception in a dialog callback, the validation of the height field — was not examined.
+* **What is not determined says so.** The validation of the height field by WPF and the
+  framework was not examined (`R-07`).
 
 The purpose in chapter 1, that the repository shows the workspace standard, did **not** come from the
 code. It is the maintainer's intent as recorded in issue

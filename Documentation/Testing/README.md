@@ -22,7 +22,7 @@ can change without a scenario turning red (`R-15` in
 
 | Level | State |
 | --- | --- |
-| Unit tests of view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with Moq |
+| Unit tests of the domain, view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with Moq |
 | Scenarios through the view model | not present |
 | Scenarios at the user interface | not present |
 
@@ -30,7 +30,7 @@ can change without a scenario turning red (`R-15` in
 
 | What | Where |
 | --- | --- |
-| The test project | `TProg.StarWarsDan.Test`, a folder per project under test: `App/`, `Data/`, `Ui/` |
+| The test project | `TProg.StarWarsDan.Test`, a folder per project under test: `App/`, `Data/`, `Domain/`, `Ui/` |
 | Access to `internal` types | `InternalsVisibleToAttribute` in `App`, `Ui` and `Data.Swapi` |
 | Test doubles | Moq mocks for `ISwapiClient`, `IPersonProvider`, `IDialogService`, `IPersonListViewModel` |
 
@@ -48,8 +48,8 @@ Per feature file, not per scenario; no tool checks it.
 
 | Feature file | Covered by | What is checked |
 | --- | --- | --- |
-| [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (key figures) | `PersonListViewModelTests` | Average height, average birth year without `BBY`, the ratio `1:2` |
-| [`person-bearbeiten.feature`](../Requirements/EndUser/person-bearbeiten.feature) (partly) | `EditPersonDialogViewModelTests` | The dialog title, the values copied from the person |
+| [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (key figures) | `PersonListViewModelTests`, `PersonTests` | Average height; average birth year without `BBY`, with decimals, with `unknown`, missing and unreadable values; the ratio `1:2` |
+| [`person-bearbeiten.feature`](../Requirements/EndUser/person-bearbeiten.feature) (partly) | `EditPersonDialogViewModelTests`, `PersonListViewModelTests` | The dialog title, the values copied from the person; "OK" with a birth year that is not a number |
 | [`start-und-laden.feature`](../Requirements/EndUser/start-und-laden.feature) (partly) | `SwapiPersonProviderTests`, `PersonListViewModelTests`, `MainScreenViewModelTests` | Conversion of a person, loading through the provider, the forwarded load |
 
 ## 6. Not Covered by a Test
@@ -58,9 +58,9 @@ Everything below has no test, as the folder shows:
 
 * Start-up order, every error path, exit codes, shutdown — `fehler-und-beenden.feature` completely, and the
   start part of `start-und-laden.feature`
-* "OK" and "Abbrechen" of the dialog, the double click, the labels, the visual behaviour of the list
+* "OK" with a changed height or gender, "Abbrechen", the double click, the labels, the visual behaviour of the list
   — the rest of `person-bearbeiten.feature` and the appearance part of `personenliste-und-kennzahlen.feature`
-* The birth year `unknown`, an empty list, genders other than `male` and `female`, following pages
+* An empty list, genders other than `male` and `female`, following pages
 * Every view
 
 No test is ignored, and no scenario is tagged `@nicht-verifiziert`, because no scenario is bound.

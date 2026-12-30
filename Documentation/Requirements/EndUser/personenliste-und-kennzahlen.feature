@@ -41,6 +41,15 @@ Funktionalität: Die Personenliste und ihre Kennzahlen ansehen
     Angenommen die Geburtsjahre der Personen sind "19BBY", "23BBY" und "unknown"
     Dann zeigt die Kopfzeile "Durchschnittliches Geburtsjahr: 21"
 
+  Szenario: Ein Geburtsjahr mit Nachkommastelle zählt mit seinem Wert
+    Angenommen die Geburtsjahre der Personen sind "41.9BBY" und "19,1BBY"
+    Dann zeigt die Kopfzeile "Durchschnittliches Geburtsjahr: 30,5"
+    # Begründung: Die Datenquelle schreibt einen Punkt, der Anwender tippt ein Komma; beides gilt, unabhängig von den Regionaleinstellungen des Rechners
+
+  Szenario: Ein fehlendes oder nicht lesbares Geburtsjahr zählt nicht mit
+    Angenommen die Datenquelle liefert die Geburtsjahre "19BBY", "23BBY", "abc" und eines ist leer
+    Dann zeigt die Kopfzeile "Durchschnittliches Geburtsjahr: 21"
+
   Szenario: Keine Person hat ein bekanntes Geburtsjahr
     Angenommen die Geburtsjahre aller Personen sind "unknown"
     Dann zeigt die Kopfzeile "Durchschnittliches Geburtsjahr: 0"

@@ -29,7 +29,7 @@ gegen eine andere Quelle austauschen, ohne die übrigen Projekte anzufassen. Die
 | `TProg.StarWarsDan.Domain` | Domänenmodelle |
 | `TProg.StarWarsDan.Data.Api` | Abstraktion des Datenzugriffs — die Naht, an der die Quelle getauscht wird |
 | `TProg.StarWarsDan.Data.Swapi` | Konkrete Anbindung an die SWAPI |
-| `TProg.StarWarsDan.Test` | Tests zu ViewModels und Datenzugriff |
+| `TProg.StarWarsDan.Test` | Tests zu Domäne, ViewModels und Datenzugriff |
 
 ## Bauen und Testen
 
