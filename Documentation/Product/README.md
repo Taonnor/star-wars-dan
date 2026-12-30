@@ -8,7 +8,7 @@ StarWarsDan ist eine kleine WPF-App, die Personen aus der SWAPI zeigt und bearbe
 ## Warum es das gibt
 
 Die Anwendung entstand als Lösung einer vorgegebenen Spezifikation. Der Abschnitt „Hinweise zur Abgabe“ in der
-README bleibt deshalb unverändert. Ausgenommen sind die Laufzeitversion und ihr Link: Sie folgen der .NET-Version
+README bleibt unverändert. Ausgenommen sind die Laufzeitversion und ihr Link: Sie folgen der .NET-Version
 des Repos.
 
 ## Was es ausmacht
