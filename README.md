@@ -41,7 +41,7 @@ dotnet test -c Debug --no-build
 ```
 
 Eine Windows-Maschine ist erforderlich, weil die Anwendung auf WPF aufsetzt. Sie muss beim Testlauf
-entsperrt sein: Die Tests der Ansichten brauchen ein aktives Fenster. Dieselben Schritte
+entsperrt sein: Die Tests zur Tabulatortaste brauchen ein aktives Fenster. Dieselben Schritte
 laufen auf GitHub einmal je Nacht auf `main` in `Release` (`.github/workflows/nightly.yml`,
 Framework-AD-38). Ein Pull Request startet dort nichts; er wird vor dem Merge lokal in `Debug` geprüft
 (Framework-AD-46). Das Nightly prüft zusätzlich vor dem Restore, dass jedes Testprojekt in der Solution liegt, und

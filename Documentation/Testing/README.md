@@ -51,8 +51,8 @@ or the check step of the CI fails ([AD-05](../Architecture/09-architecture-decis
 The commands are in the README, section "Bauen und Testen": locally in `Debug`, in the nightly run in
 `Release` with `RunConfiguration.TreatNoTestsAsError=true`. A run that finds no test is a failure.
 
-The view tests need a window that becomes active. On a locked computer they fail with a `TimeoutException`
-after ten seconds.
+The tests of the tab key need a window that becomes active. On a locked computer they fail with a
+`TimeoutException` after `TestApplication.Timeout`.
 
 ## 5. Which Test Covers Which Feature File
 
@@ -72,7 +72,7 @@ Everything below has no test, as the folder shows:
   start part of `start-und-laden.feature`
 * "OK" with a changed height or gender, "Abbrechen", the double click, the labels, the visual behaviour of the list
   — the rest of `person-bearbeiten.feature` and the appearance part of `personenliste-und-kennzahlen.feature`
-* An empty list, genders other than `male` and `female`, following pages
+* The key figures of an empty list, genders other than `male` and `female`, following pages
 * Everything else in the views: labels, layout, texts
 
 No test is ignored, and no scenario is tagged `@nicht-verifiziert`, because no scenario is bound.

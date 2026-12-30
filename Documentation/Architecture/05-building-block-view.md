@@ -36,7 +36,7 @@ graph TB
 | `TProg.StarWarsDan.Domain` | `Person` and `Gender` | public |
 | `TProg.StarWarsDan.Data.Api` | `IPersonProvider`: the persons, a `PersonsChanged` event and `LoadAsync` | public |
 | `TProg.StarWarsDan.Data.Swapi` | The SWAPI connection: `SwapiPersonProvider`, `SwapiClient`, the JSON types | `ISwapiClient` is public (`Api/`), the rest `internal` |
-| `TProg.StarWarsDan.Test` | NUnit tests of the domain, view models, views and data access | `IsTestProject` is set explicitly |
+| `TProg.StarWarsDan.Test` | NUnit tests of the domain, view models, views and data access; `TProg.Framework.Testing` provides the WPF application for the views | `IsTestProject` is set explicitly |
 
 **Why this structure.** The layering exists for goal 1, the exchangeable source: everything that
 knows the SWAPI is in `Data.Swapi`, everything the user interface needs of data is in `Data.Api` and

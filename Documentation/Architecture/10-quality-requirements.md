@@ -91,7 +91,7 @@ The suite is `TProg.StarWarsDan.Test` (NUnit, Moq), organised by project under t
 | `EditPersonDialogView` | `EditPersonDialogViewTests` | The gender has light letters on a dark ground, in the field and in the open list; the tab key stops only where the focus is visible |
 
 **Not covered:** the bootstrapper and `App` (start-up order, every error path, exit codes); "OK" with a
-changed height or gender, and "Abbrechen" (`OnDialogResult`); an empty list; genders other than `male`
+changed height or gender, and "Abbrechen" (`OnDialogResult`); the key figures of an empty list; genders other than `male`
 and `female`; following pages; everything else in the views, such as labels and layout, and the double click. No test is
 ignored, and there are no feature files bound to tests.
 
