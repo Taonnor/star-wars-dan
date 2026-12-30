@@ -191,11 +191,7 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         if (this.Persons.Count != 0)
         {
             this.AveragePersonSizes = this.Persons.Average(p => p.Height);
-
-            IEnumerable<double> validBirthYears = this.Persons
-                .Where(p => p.BirthYear != "unknown")
-                .Select(p => double.Parse(p.BirthYear.Replace("BBY", "")));
-            this.AveragePersonBirthYears = validBirthYears.Any() ? validBirthYears.Average() : 0;
+            this.AveragePersonBirthYears = this.Persons.Average(p => p.BirthYearBeforeYavin) ?? 0;
             this.MaleFemaleRatio = this.CalculateMaleFemaleRatio();
         }
     }

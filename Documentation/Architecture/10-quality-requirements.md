@@ -54,7 +54,7 @@ Status: ✅ met and evidenced · ⚠️ implemented but unverified, or never exe
 | ID | Type | Scenario | Expected reaction | Status |
 | --- | --- | --- | --- | --- |
 | QS-R-01 | U | The SWAPI is unreachable at start | The user sees a message with the reason and the application ends with exit code -1 | ⚠️ implemented in `ShowErrorAndShutDownAsync`, no test |
-| QS-R-02 | U | The user types a free text as birth year | The key figures stay valid | ❌ `FormatException` (`R-01`) |
+| QS-R-02 | U | The user types a free text as birth year | The key figures stay valid | ✅ the person does not count in the average; `PersonListViewModelTests` and `PersonTests` |
 | QS-R-03 | U | The SWAPI answers with more than one page | All persons are shown | ❌ only the first page is read (`R-03`) |
 | QS-R-04 | U | The SWAPI is slow or silent | The application stays responsive and ends cleanly | ⚠️ the load is awaited, so the UI stays responsive; there is no timeout of its own (`R-06`) |
 
@@ -77,24 +77,24 @@ There is no scenario about response time or data size: nothing in the repository
 
 ## 10.3 Actual Test Coverage
 
-The suite is `TProg.StarWarsDan.Test` (NUnit, Moq), organised by project under test: `App/`, `Data/`
-and `Ui/`.
+The suite is `TProg.StarWarsDan.Test` (NUnit, Moq), organised by project under test: `App/`, `Data/`,
+`Domain/` and `Ui/`.
 
 | Area | Tested by | What is checked |
 | --- | --- | --- |
+| `Person` | `PersonTests` | Reading the birth year: with and without `BBY`, point and comma, texts that are no number |
 | `SwapiPersonProvider` | `SwapiPersonProviderTests` | Conversion of one JSON person; the constructor does not load; `LoadAsync` sets `Persons` and raises `PersonsChanged` once |
-| `PersonListViewModel` | `PersonListViewModelTests` | Property round trips; the average height, the average birth year with `BBY`, the ratio `1:2`; `LoadAsync` goes through the provider |
+| `PersonListViewModel` | `PersonListViewModelTests` | Property round trips; the average height, the average birth year with `BBY`, decimals, `unknown`, missing and unreadable values; "OK" with an unreadable birth year; the ratio `1:2`; `LoadAsync` goes through the provider |
 | `EditPersonDialogViewModel` | `EditPersonDialogViewModelTests` | The dialog title "Person bearbeiten"; change notification of the three properties; `EditedPerson` copies the values |
 | `MainScreenViewModel` | `MainScreenViewModelTests` | The injected view model is returned; `Dispose` and `LoadAsync` are forwarded |
 
-**Not covered:** the bootstrapper and `App` (start-up order, every error path, exit codes); the result
-of the dialog (`OnDialogResult`, "OK" and "Abbrechen"); the birth year `unknown`; an empty list;
-genders other than `male` and `female`; following pages; every view and the double click. No test is
+**Not covered:** the bootstrapper and `App` (start-up order, every error path, exit codes); "OK" with a
+changed height or gender, and "Abbrechen" (`OnDialogResult`); an empty list; genders other than `male`
+and `female`; following pages; every view and the double click. No test is
 ignored, and there are no feature files bound to tests.
 
 **Recommended next steps, in order:**
 
-1. Test `OnDialogResult` for both results (it carries the edit and triggers the recomputation).
-2. Test the key figures with `unknown`, an empty and an unparsable birth year; this documents `R-01`.
-3. Test `ConvertIntoPersonList` with a gender the enum does not know (`R-02`).
-4. Decide whether the scenarios become executable ([Testing](../Testing/README.md)).
+1. Test `OnDialogResult` with a changed height and gender, and for "Abbrechen".
+2. Test `ConvertIntoPersonList` with a gender the enum does not know (`R-02`).
+3. Decide whether the scenarios become executable ([Testing](../Testing/README.md)).

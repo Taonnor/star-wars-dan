@@ -160,7 +160,7 @@ through the `ErrorReporter` of the framework.
 * Error messages are literals in the bootstrapper. Whether all error dialogs should move to the dialog
   service's message function was left open in the issue; today the reporter and a `MessageBox` at
   shutdown are used.
-* The calculation of the key figures is **not** culture-neutral (`R-01`, `R-05`).
+* Height and mass from the SWAPI are **not** read culture-neutrally (`R-05`); the birth year is.
 
 **Alternatives considered.** Resource files for localisation: not recorded.
 

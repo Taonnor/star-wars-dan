@@ -45,17 +45,38 @@ Funktionalität: ...
 
 Mehrere Kennungen stehen durch Komma getrennt. Einen Test, der die Quelle prüft, gibt es hier nicht.
 
+## Kennungen
+
+Jedes Szenario trägt als ersten Tag eine Kennung aus dem Kürzel seiner Datei und einer
+zweistelligen Nummer, etwa `@BEA-02`. Über sie finden Szenario, Test und Commit zueinander.
+
+- Eine Kennung wird nie neu vergeben. Ein neues Szenario bekommt die Nummer nach der höchsten
+  vergebenen, gleich wo es in der Datei steht; fällt eines weg, bleibt seine Nummer verbraucht.
+- Ein geändertes Szenario behält seine Kennung.
+- Ein Szenariogrundriss hat eine Kennung für alle seine Beispiele.
+- Wer eine Kennung vergibt, zieht die Tabelle im selben Commit nach. Eine neue Datei bekommt ein
+  neues Kürzel aus drei Großbuchstaben.
+
+Einen Test, der die Kennungen gegen die Tabelle prüft, gibt es hier nicht.
+
+| Kürzel | Datei | Höchste vergebene Nummer |
+| --- | --- | --- |
+| `STA` | [`EndUser/start-und-laden.feature`](EndUser/start-und-laden.feature) | 5 |
+| `LIS` | [`EndUser/personenliste-und-kennzahlen.feature`](EndUser/personenliste-und-kennzahlen.feature) | 14 |
+| `BEA` | [`EndUser/person-bearbeiten.feature`](EndUser/person-bearbeiten.feature) | 12 |
+| `FEH` | [`EndUser/fehler-und-beenden.feature`](EndUser/fehler-und-beenden.feature) | 6 |
+
 ## Tags
 
 | Tag | Bedeutung |
 | --- | --- |
+| `@STA-01` und weitere | Kennung des Szenarios, immer der erste Tag (siehe Kennungen) |
 | `@anwender` | Nutzergruppe: wer die Anwendung benutzt |
 | `@start`, `@personenliste`, `@bearbeiten`, `@fehler` | Themengebiet |
 | `@wie-implementiert` | Beschreibt das heutige Verhalten, nicht das gewünschte |
 | `@einschraenkung` | Bekannte Einschränkung; die Begründung steht in [Architekturkapitel 11](../Architecture/11-technical-risks-and-technical-debt.md) |
 
-Ein Modul-Tag gibt es nicht: Die Anwendung ist ein einziges System. Kennungen je Szenario gibt es
-nicht, weil es keine Rückverfolgung bis zu einem Test gibt (siehe Status).
+Ein Modul-Tag gibt es nicht: Die Anwendung ist ein einziges System.
 
 ## Herkunft aus dem Framework
 
@@ -72,8 +93,9 @@ das Gewollte ist. Solche Stellen tragen `@wie-implementiert`, oft zusammen mit `
 und werden nicht als Ziel ausgegeben. Wo ein Verhalten nur aus dem Code abgeleitet und nicht am
 laufenden Fenster geprüft ist, sagt das ein Kommentar im Szenario.
 
-**Die Szenarien werden nicht ausgeführt.** Es gibt keine Verknüpfung zwischen den Feature-Files und
-dem Testprojekt; die vorhandenen Tests prüfen einzelne ViewModels und den Datenzugriff, nicht die
-hier beschriebenen Abläufe. Welche Teile von Tests berührt werden und wo die Lücken liegen, steht in
+**Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an das Testprojekt gebunden;
+neue Tests nennen nur die Kennung des Szenarios, das sie prüfen. Die vorhandenen Tests prüfen einzelne
+ViewModels, das Lesen des Geburtsjahrs und den Datenzugriff und folgen nur wenigen der hier
+beschriebenen Abläufe. Welche Teile von Tests berührt werden und wo die Lücken liegen, steht in
 [Architekturkapitel 10](../Architecture/10-quality-requirements.md) und im
 [Testkonzept](../Testing/README.md).

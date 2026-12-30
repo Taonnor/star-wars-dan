@@ -36,7 +36,7 @@ graph TB
 | `TProg.StarWarsDan.Domain` | `Person` and `Gender` | public |
 | `TProg.StarWarsDan.Data.Api` | `IPersonProvider`: the persons, a `PersonsChanged` event and `LoadAsync` | public |
 | `TProg.StarWarsDan.Data.Swapi` | The SWAPI connection: `SwapiPersonProvider`, `SwapiClient`, the JSON types | `ISwapiClient` is public (`Api/`), the rest `internal` |
-| `TProg.StarWarsDan.Test` | NUnit tests of view models and data access | `IsTestProject` is set explicitly |
+| `TProg.StarWarsDan.Test` | NUnit tests of the domain, view models and data access | `IsTestProject` is set explicitly |
 
 **Why this structure.** The layering exists for goal 1, the exchangeable source: everything that
 knows the SWAPI is in `Data.Swapi`, everything the user interface needs of data is in `Data.Api` and
@@ -66,7 +66,7 @@ testing the provider (`R-13`).
 
 | Type | Role |
 | --- | --- |
-| `Person` | Name, height, mass, birth year (text) and gender. Name is `init` only; the rest is mutable, and the edit dialog writes into these objects. |
+| `Person` | Name, height, mass, birth year (text) and gender; `BirthYearBeforeYavin` reads the text as a number, or `null`. Name is `init` only; the other stored values are mutable, and the edit dialog writes into these objects. |
 | `Gender` | `Female` (value 0) and `Male`. Nothing else exists, which is why an unknown value becomes `Female` (`R-02`). |
 | `IPersonProvider` | The seam of [AD-01](09-architecture-decisions.md#ad-01--data-access-sits-behind-ipersonprovider). |
 | `SwapiPersonProvider` | Exported as `IPersonProvider`. Loads `people/`, converts the JSON types into `Person`; `Persons` raises `PersonsChanged` when it changes. |

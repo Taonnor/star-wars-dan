@@ -8,26 +8,22 @@ Every entry below was verified at the location given. Severity:
 ✅ resolved — kept as a trace
 
 The findings were recorded while the documentation was written; **none of them was repaired** in that
-step. Each is a candidate for an issue of its own.
+step. Each is a candidate for an issue of its own; one that has been repaired since is marked ✅.
 
 ## 11.1 Risks
 
-### R-01 🔴 A birth year that is not a number raises a `FormatException`
+### R-01 ✅ A birth year that is not a number raised a `FormatException`
 
-**Location:** `TProg.StarWarsDan.Ui/ViewModels/PersonListViewModel.cs` — `UpdatePersonCalculations`
+**Location:** `TProg.StarWarsDan.Domain/Person.cs` — `BirthYearBeforeYavin`; `TProg.StarWarsDan.Ui/ViewModels/PersonListViewModel.cs` — `UpdatePersonCalculations`
 
-The average birth year is computed with `double.Parse(p.BirthYear.Replace("BBY", ""))` over every
-person whose birth year is not `unknown`. There is no `TryParse`, and the parse uses the current
-culture. In the edit dialog the birth year is free text (`EditPersonDialogView.xaml`), and an empty text
-becomes an empty string in `OnDialogResult`. Text such as `abc` or `19 ABY`, or an empty field, therefore raises a
-`FormatException` in the callback of the dialog, after the value has already been written into the person. A
-value with a decimal point such as `41.9BBY` does not raise but is read by the rules of the current culture; with
-German regional settings the point is a group separator, so it reads as 419.
+The average birth year was computed with `double.Parse` in the current culture. Text such as `abc` or `19 ABY`, or an
+empty field, raised a `FormatException` in the callback of the dialog; the `ErrorReporter` of the framework reports such an
+exception and then ends the application (derived from its code, not observed at the window). With German regional settings
+`41.9BBY`, which the SWAPI delivers on its first page, was read as 419, so the average was wrong at every start.
 
-What the user then sees is not determined; it depends on how the framework reports an exception from the
-dialog callback. The person keeps the bad value, so the next recomputation (the next "OK" on any person) raises again.
-
-**Remedy:** `double.TryParse` with `CultureInfo.InvariantCulture`, skip values that do not parse, and validate the input in the dialog.
+**Resolved** ([#38](https://github.com/Taonnor/star-wars-dan/issues/38)): `Person.BirthYearBeforeYavin` reads the text
+independently of the culture and yields `null` for anything that is not a number; such a person does not count in the
+average. The dialog deliberately does not reject the input: the birth year is free text, and `unknown` is a valid value.
 
 ### R-02 🟠 An unknown gender counts as female
 
@@ -86,12 +82,12 @@ The text box is bound to a `double?`. The code has no message for text that is n
 
 **Remedy:** Examine it on the running application and add a scenario or a validation.
 
-### R-11 🟠 Start-up, error paths and the dialog result are not tested
+### R-11 🟠 Start-up, error paths and most of the dialog result are not tested
 
-**Location:** `TProg.StarWarsDan.Test` — nothing for `StarWarsDanBootstrapper`, `App`, `OnDialogResult`
+**Location:** `TProg.StarWarsDan.Test` — nothing for `StarWarsDanBootstrapper` and `App`; `OnDialogResult` only for the birth year
 
 See [10.3](10-quality-requirements.md#103-actual-test-coverage). The paths that produce the messages and exit codes of the
-requirements, and the one that applies an edit, have no test.
+requirements have no test; of the one that applies an edit, only "OK" with a changed birth year is tested.
 
 **Remedy:** The steps listed in 10.3.
 
@@ -162,7 +158,7 @@ Cosmetic. The section is kept byte for byte on purpose.
 
 **Location:** `Documentation/Requirements/` against `TProg.StarWarsDan.Test`
 
-There is no Reqnroll, no binding and no id per scenario. A change of behaviour can leave a scenario
+There is no Reqnroll and no binding; only the tests added since the ids exist name their scenario. A change of behaviour can leave a scenario
 untrue without a test turning red. See the [test concept](../Testing/README.md).
 
 **Remedy:** A project of its own, as a separate undertaking.
