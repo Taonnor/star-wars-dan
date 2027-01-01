@@ -10,17 +10,32 @@ namespace TProg.StarWarsDan.ViewModels;
 /// <summary>
 /// ViewModel for the edit person dialog.
 /// </summary>
+/// <seealso cref="DialogViewModelBase" />
 internal sealed class EditPersonDialogViewModel : DialogViewModelBase
 {
+    /// <summary>
+    /// The height shown in the dialog.
+    /// </summary>
     private double? personHeight;
+
+    /// <summary>
+    /// The birth year shown in the dialog.
+    /// </summary>
     private string? birthYear;
+
+    /// <summary>
+    /// The gender shown in the dialog.
+    /// </summary>
     private Gender gender;
+
+    /// <summary>
+    /// The person whose values the dialog shows.
+    /// </summary>
     private Person? editedPerson;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EditPersonDialogViewModel"/> class.
     /// </summary>
-    /// <param name="editedPerson">The person to be edited.</param>
     public EditPersonDialogViewModel() : base("Person bearbeiten")
     {
     }

@@ -14,7 +14,7 @@ using TProg.StarWarsDan.ViewModels;
 
 namespace TProg.StarWarsDan.Mvvm.Test.Mvvm.ViewModels;
 
-#pragma warning disable CS8602 // Dereferenzierung eines möglichen Nullverweises.
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
 
 /// <summary>
 /// Tests for <see cref="PersonListViewModel"/>.
@@ -334,4 +334,4 @@ public class PersonListViewModelTests
     private PersonListViewModel CreatePersonListViewModel() => new(this.mockPersonProvider!, this.mockDialogService!);
 }
 
-#pragma warning restore CS8602 // Dereferenzierung eines möglichen Nullverweises.
+#pragma warning restore CS8602 // Dereference of a possibly null reference.

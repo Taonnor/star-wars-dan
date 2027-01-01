@@ -14,17 +14,54 @@ namespace TProg.StarWarsDan.ViewModels;
 /// <summary>
 /// Represents the ViewModel for the list of persons.
 /// </summary>
+/// <seealso cref="ViewModelBase" />
+/// <seealso cref="IPersonListViewModel" />
 [Export(typeof(IPersonListViewModel))]
 internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
 {
+    /// <summary>
+    /// The source of the persons.
+    /// </summary>
     private readonly IPersonProvider personProvider;
+
+    /// <summary>
+    /// The service for dialogs.
+    /// </summary>
     private readonly IDialogService dialogService;
+
+    /// <summary>
+    /// The disposed flag.
+    /// </summary>
     private bool disposed;
+
+    /// <summary>
+    /// The person selected in the list.
+    /// </summary>
     private Person? selectedPerson;
+
+    /// <summary>
+    /// The average height of the persons.
+    /// </summary>
     private double averagePersonSizes;
+
+    /// <summary>
+    /// The average birth year of the persons.
+    /// </summary>
     private double averagePersonBirthYears;
+
+    /// <summary>
+    /// The ratio of female to male persons.
+    /// </summary>
     private string? maleFemaleRatio;
+
+    /// <summary>
+    /// The persons shown in the list.
+    /// </summary>
     private List<Person> persons = [];
+
+    /// <summary>
+    /// The view model of the dialog that edits the selected person.
+    /// </summary>
     private readonly EditPersonDialogViewModel editPersonDialogViewModel = new();
 
     /// <summary>
@@ -36,8 +73,8 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     public PersonListViewModel(IPersonProvider personProvider, IDialogService dialogService)
     {
         this.personProvider = personProvider;
-        this.personProvider.PersonsChanged += this.OnPersonsChanged;
-        this.OnPersonsChanged();
+        this.personProvider.PersonsChanged += this.PersonProvider_PersonsChanged;
+        this.PersonProvider_PersonsChanged();
 
         this.dialogService = dialogService;
     }
@@ -146,7 +183,7 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         {
             if (disposing)
             {
-                this.personProvider.PersonsChanged -= this.OnPersonsChanged;
+                this.personProvider.PersonsChanged -= this.PersonProvider_PersonsChanged;
                 this.editPersonDialogViewModel.Dispose();
             }
 
@@ -155,6 +192,12 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         }
     }
 
+    /// <summary>
+    /// Calculates the greatest common divisor of two numbers.
+    /// </summary>
+    /// <param name="a">The first number.</param>
+    /// <param name="b">The second number.</param>
+    /// <returns>The greatest common divisor; the other number if one of them is 0.</returns>
     private static int GCD(int a, int b)
     {
         while (b != 0)
@@ -167,6 +210,10 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         return a;
     }
 
+    /// <summary>
+    /// Writes the values of the dialog into the selected person if the user accepted them.
+    /// </summary>
+    /// <param name="dialogResult">How the user closed the dialog.</param>
     private void OnDialogResult(DialogResult dialogResult)
     {
         if (this.SelectedPerson == null)
@@ -184,6 +231,9 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         }
     }
 
+    /// <summary>
+    /// Calculates the key figures of the list; without persons they stay as they are.
+    /// </summary>
     private void UpdatePersonCalculations()
     {
         if (this.Persons.Count != 0)
@@ -194,6 +244,10 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         }
     }
 
+    /// <summary>
+    /// Calculates the ratio of female to male persons as a reduced fraction.
+    /// </summary>
+    /// <returns>The ratio, female first, such as <c>1:2</c>.</returns>
     private string CalculateMaleFemaleRatio()
     {
         int maleCount = this.Persons.Count(p => p.Gender == Gender.Male);
@@ -207,5 +261,8 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
         return $"{femaleCount}:{maleCount}";
     }
 
-    private void OnPersonsChanged() => this.Persons = [.. this.personProvider.Persons];
+    /// <summary>
+    /// Handles the <see cref="IPersonProvider.PersonsChanged"/> event of the person provider: takes over its persons.
+    /// </summary>
+    private void PersonProvider_PersonsChanged() => this.Persons = [.. this.personProvider.Persons];
 }

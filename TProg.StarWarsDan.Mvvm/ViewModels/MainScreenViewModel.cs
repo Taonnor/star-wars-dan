@@ -21,6 +21,9 @@ namespace TProg.StarWarsDan.ViewModels;
 [method: ImportingConstructor]
 internal sealed class MainScreenViewModel(IPersonListViewModel personListViewModel) : ViewModelBase
 {
+    /// <summary>
+    /// The disposed flag.
+    /// </summary>
     private bool disposed;
 
     /// <summary>

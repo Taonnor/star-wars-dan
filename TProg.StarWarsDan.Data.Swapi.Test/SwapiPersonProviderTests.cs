@@ -12,7 +12,7 @@ using TProg.StarWarsDan.Data.Swapi.Api;
 
 namespace TProg.StarWarsDan.Data.Swapi.Test;
 
-#pragma warning disable CS8602 // Dereferenzierung eines möglichen Nullverweises.
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
 
 /// <summary>
 /// Tests for <see cref="SwapiPersonProvider"/>.
@@ -143,4 +143,4 @@ public class SwapiPersonProviderTests
     private SwapiPersonProvider CreateSwapiPersonProvider() => new(this.mockSwapiClient!);
 }
 
-#pragma warning restore CS8602 // Dereferenzierung eines möglichen Nullverweises.
+#pragma warning restore CS8602 // Dereference of a possibly null reference.

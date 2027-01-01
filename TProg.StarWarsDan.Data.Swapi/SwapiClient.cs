@@ -9,6 +9,7 @@ namespace TProg.StarWarsDan.Data.Swapi;
 /// <summary>
 /// A client for accessing the Star Wars API. This class acts as a wrapper for unit tests.
 /// </summary>
+/// <seealso cref="ISwapiClient" />
 internal sealed class SwapiClient : ISwapiClient
 {
     /// <summary>
@@ -27,11 +28,7 @@ internal sealed class SwapiClient : ISwapiClient
     /// </summary>
     public SwapiClient() => this.httpClient.BaseAddress = new Uri("https://swapi.dev/api/");
 
-    /// <summary>
-    /// Sends a GET request to the specified endpoint.
-    /// </summary>
-    /// <param name="endpoint">The API endpoint to send the request to.</param>
-    /// <returns>The HTTP response message.</returns>
+    /// <inheritdoc cref="ISwapiClient.GetAsync"/>
     public Task<HttpResponseMessage> GetAsync(string endpoint) => this.httpClient.GetAsync(endpoint);
 
     /// <summary>
@@ -42,9 +39,7 @@ internal sealed class SwapiClient : ISwapiClient
         this.Dispose(false);
     }
 
-    /// <summary>
-    /// Releases the unmanaged resources used by the <see cref="SwapiClient"/> and optionally releases the managed resources.
-    /// </summary>
+    /// <inheritdoc cref="IDisposable.Dispose"/>
     public void Dispose()
     {
         this.Dispose(true);

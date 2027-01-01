@@ -2,8 +2,6 @@
 //       2026 Licensed under the MIT License.
 // </copyright>
 
-using TProg.StarWarsDan.Api;
-
 namespace TProg.StarWarsDan.Api;
 
 /// <summary>

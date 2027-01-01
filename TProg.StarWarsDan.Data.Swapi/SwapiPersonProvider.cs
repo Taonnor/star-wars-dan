@@ -13,6 +13,7 @@ namespace TProg.StarWarsDan.Data.Swapi;
 /// <summary>
 /// Provides a provider for accessing Star Wars API person data.
 /// </summary>
+/// <seealso cref="IPersonProvider" />
 [Export(typeof(IPersonProvider))]
 internal sealed class SwapiPersonProvider : IPersonProvider
 {
@@ -46,14 +47,10 @@ internal sealed class SwapiPersonProvider : IPersonProvider
     /// <param name="swapiClient">The <see cref="ISwapiClient"/> to use for API calls.</param>
     internal SwapiPersonProvider(ISwapiClient swapiClient) => this.swApiConnection = swapiClient;
 
-    /// <summary>
-    /// Occurs when the collection of persons changes.
-    /// </summary>
+    /// <inheritdoc cref="IPersonProvider.PersonsChanged"/>
     public event Action? PersonsChanged;
 
-    /// <summary>
-    /// Gets the collection of persons.
-    /// </summary>
+    /// <inheritdoc cref="IPersonProvider.Persons"/>
     public IEnumerable<Person> Persons
     {
         get => this.persons;
@@ -75,9 +72,7 @@ internal sealed class SwapiPersonProvider : IPersonProvider
         this.Dispose(false);
     }
 
-    /// <summary>
-    /// Releases all resources used by the <see cref="SwapiPersonProvider"/> object.
-    /// </summary>
+    /// <inheritdoc cref="IDisposable.Dispose"/>
     public void Dispose()
     {
         // Do not change this code. Put cleanup code in the "Dispose(bool disposing)" method.

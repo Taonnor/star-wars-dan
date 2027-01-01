@@ -14,7 +14,7 @@ namespace TProg.StarWarsDan.Mvvm.Test.Mvvm.ViewModels;
 public class EditPersonDialogViewModelTests
 {
     /// <summary>
-    /// The dialog title is what the user reads above the dialog, so it is German (rule 20).
+    /// The dialog title is what the user reads above the dialog, so it is German (AD-07).
     /// </summary>
     [Test]
     public void TestDialogTitle()
