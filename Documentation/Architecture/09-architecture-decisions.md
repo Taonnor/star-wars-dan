@@ -372,7 +372,7 @@ repeat what the framework offers, and an example application should show how to 
 
 ## AD-16 — Test doubles come from NSubstitute
 
-**Status:** in effect since 2027-01-01 (decision of the maintainer, [#39](https://github.com/Taonnor/star-wars-dan/issues/39)) · **Affects:** `TProg.StarWarsDan.Test`
+**Status:** in effect since 2027-01-01 (decision of the maintainer, [#39](https://github.com/Taonnor/star-wars-dan/issues/39)) · **Affects:** `TProg.StarWarsDan.Test` · **Follows from:** [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
 
 **Context.** The tests used Moq, as the framework once did. The framework has since moved to NSubstitute, so this example
 showed something else than the template it is built on.
@@ -383,7 +383,8 @@ showed something else than the template it is built on.
 
 * The analyzers report a wrongly used test double at build time; without them it would silently check nothing.
 * A test states the calls it expects with `Received()`.
-* The test packages follow the versions of the framework.
+* The test packages follow the versions of the framework; a raise there has to be repeated here by hand, and nothing reports a
+  difference.
 
 **Alternatives considered.** Keeping Moq — rejected: an example repository should show what the template shows. Both side by
 side — rejected: two ways to write the same test.
