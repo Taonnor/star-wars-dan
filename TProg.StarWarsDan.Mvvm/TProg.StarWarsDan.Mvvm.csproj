@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(TProgDotNetVersion)</TargetFramework>
+    <!-- App, Core, Mvvm and View share this root namespace: the framework assigns N.ViewModels.XViewModel to N.Views.XView by full name, and the two are in different projects. With different namespaces no view is found and the application does not start. -->
+    <RootNamespace>TProg.StarWarsDan</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ComponentModel.Composition" Version="11.0.1" />
+    <PackageReference Include="TProg.Framework.Core" Version="5.0.0" />
+    <PackageReference Include="TProg.Framework.Mvvm" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TProg.StarWarsDan.Core\TProg.StarWarsDan.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>TProg.StarWarsDan.App</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>TProg.StarWarsDan.Mvvm.Test</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>TProg.StarWarsDan.Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

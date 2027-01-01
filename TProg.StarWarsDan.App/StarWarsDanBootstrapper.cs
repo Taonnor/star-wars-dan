@@ -11,9 +11,9 @@ using TProg.Framework.Mvvm.Api.Dialogs;
 using TProg.Framework.Mvvm.ViewModels;
 using TProg.Framework.Mvvm.Views;
 using TProg.Framework.Wpf.Errors;
-using TProg.StarWarsDan.App.ViewModels;
+using TProg.StarWarsDan.ViewModels;
 
-namespace TProg.StarWarsDan.App;
+namespace TProg.StarWarsDan;
 
 /// <summary>
 /// Bootstrapper to start the application.

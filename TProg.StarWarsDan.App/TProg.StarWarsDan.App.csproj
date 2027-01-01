@@ -3,13 +3,13 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>$(TProgDotNetVersion)-windows</TargetFramework>
+    <RootNamespace>TProg.StarWarsDan</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.ComponentModel.Composition" Version="11.0.1" />
     <PackageReference Include="TProg.Framework.Core" Version="5.0.0" />
     <PackageReference Include="TProg.Framework.Mvvm" Version="5.0.0" />
     <PackageReference Include="TProg.Framework.Style" Version="5.0.0" />
@@ -17,15 +17,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TProg.StarWarsDan.Data.Api\TProg.StarWarsDan.Data.Api.csproj" />
+    <!-- No type of these projects is used here. The references put their assemblies next to the program, where MEF finds and loads them. -->
     <ProjectReference Include="..\TProg.StarWarsDan.Data.Swapi\TProg.StarWarsDan.Data.Swapi.csproj" />
-    <ProjectReference Include="..\TProg.StarWarsDan.Ui\TProg.StarWarsDan.Ui.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>TProg.StarWarsDan.Test</_Parameter1>
-    </AssemblyAttribute>
+    <ProjectReference Include="..\TProg.StarWarsDan.View\TProg.StarWarsDan.View.csproj" />
   </ItemGroup>
 
 </Project>

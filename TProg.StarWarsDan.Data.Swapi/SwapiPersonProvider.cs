@@ -5,9 +5,8 @@
 using System.ComponentModel.Composition;
 using System.Text.Json;
 
-using TProg.StarWarsDan.Data.Api;
+using TProg.StarWarsDan.Api;
 using TProg.StarWarsDan.Data.Swapi.Api;
-using TProg.StarWarsDan.Domain;
 
 namespace TProg.StarWarsDan.Data.Swapi;
 

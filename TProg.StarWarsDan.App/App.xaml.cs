@@ -6,7 +6,7 @@ using System.Windows;
 
 using TProg.Framework.Wpf.Errors;
 
-namespace TProg.StarWarsDan.App;
+namespace TProg.StarWarsDan;
 
 /// <summary>
 /// The WPF application: starts the bootstrapper on start-up and stops it on exit.
