@@ -85,7 +85,7 @@ internal sealed class StarWarsDanBootstrapper : BootstrapperBase
 
             // Data context for main window
             this.mainWindowViewModel = new MainWindowContext(mainScreenViewModel, ApplicationName);
-            this.mainWindowViewModel.RequestClosingApplication += this.CloseApplication;
+            this.mainWindowViewModel.RequestClosingApplication += this.MainWindowViewModel_RequestClosingApplication;
 
             // The main window shows the main screen. The window works as container.
             this.mainWindowView = new MainWindow
@@ -118,7 +118,7 @@ internal sealed class StarWarsDanBootstrapper : BootstrapperBase
 
             if (this.mainWindowViewModel != null)
             {
-                this.mainWindowViewModel.RequestClosingApplication -= this.CloseApplication;
+                this.mainWindowViewModel.RequestClosingApplication -= this.MainWindowViewModel_RequestClosingApplication;
                 this.mainWindowViewModel.Dispose();
             }
         }
@@ -130,9 +130,9 @@ internal sealed class StarWarsDanBootstrapper : BootstrapperBase
     }
 
     /// <summary>
-    /// Closes the application.
+    /// Handles the <see cref="MainWindowContext.RequestClosingApplication"/> event of the main window view model: closes the application.
     /// </summary>
-    private void CloseApplication() => Application.Current.Shutdown(0);
+    private void MainWindowViewModel_RequestClosingApplication() => Application.Current.Shutdown(0);
 
     /// <summary>
     /// Shows an error and ends the application with exit code -1 once the user has closed it.
