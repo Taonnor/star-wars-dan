@@ -1,9 +1,8 @@
 ﻿// <copyright file="EditPersonDialogViewTests.cs" company="TProg">
-//       2026 Licensed under the MIT License.
+//       2027 Licensed under the MIT License.
 // </copyright>
 
 using System.Reflection;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -89,7 +88,7 @@ public class EditPersonDialogViewTests
             foreach (TextBlock text in entries.Prepend(field))
             {
                 Assert.That(GetBrightness(text.Foreground), Is.GreaterThan(0.7), $"The letters of '{text.Text}' are dark.");
-                Assert.That(GetBrightness(VisualTree.GetBackgroundBehind(text)), Is.LessThan(0.5), $"The ground of '{text.Text}' is light.");
+                Assert.That(GetBrightness(VisualTree.GetBackgroundBehind(text)), Is.LessThan(0.5), $"The ground behind '{text.Text}' is light.");
             }
 
             // The template paints the field next to the text, not around it, so GetBackgroundBehind does not see it
