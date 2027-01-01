@@ -13,7 +13,7 @@
     <PackageReference Include="TProg.Framework.Core" Version="5.0.0" />
     <PackageReference Include="TProg.Framework.Mvvm" Version="5.0.0" />
     <PackageReference Include="TProg.Framework.Style" Version="5.0.0" />
-    <PackageReference Include="TProg.Framework.Wpf" Version="7.0.1" />
+    <PackageReference Include="TProg.Framework.Wpf" Version="7.1.0" />
   </ItemGroup>
 
   <ItemGroup>

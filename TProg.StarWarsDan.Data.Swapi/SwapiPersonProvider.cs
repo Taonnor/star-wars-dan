@@ -1,5 +1,5 @@
 ﻿// <copyright file="SwapiPersonProvider.cs" company="TProg">
-//       2026 Licensed under the MIT License.
+//       2027 Licensed under the MIT License.
 // </copyright>
 
 using System.ComponentModel.Composition;
@@ -17,9 +17,20 @@ namespace TProg.StarWarsDan.Data.Swapi;
 [Export(typeof(IPersonProvider))]
 internal sealed class SwapiPersonProvider : IPersonProvider
 {
+    /// <summary>
+    /// The connection to the Star Wars API.
+    /// </summary>
     private readonly ISwapiClient swApiConnection;
+
+    /// <summary>
+    /// The persons that were loaded last.
+    /// </summary>
     private IEnumerable<Person> persons = [];
-    private bool isDisposed;
+
+    /// <summary>
+    /// The disposed flag.
+    /// </summary>
+    private bool disposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SwapiPersonProvider"/> class.
@@ -58,6 +69,14 @@ internal sealed class SwapiPersonProvider : IPersonProvider
     }
 
     /// <summary>
+    /// Finalizes an instance of the <see cref="SwapiPersonProvider"/> class.
+    /// </summary>
+    ~SwapiPersonProvider()
+    {
+        this.Dispose(false);
+    }
+
+    /// <summary>
     /// Releases all resources used by the <see cref="SwapiPersonProvider"/> object.
     /// </summary>
     public void Dispose()
@@ -70,6 +89,10 @@ internal sealed class SwapiPersonProvider : IPersonProvider
     /// <inheritdoc cref="IPersonProvider.LoadAsync"/>
     public async Task LoadAsync() => this.Persons = await this.GetAllPersons();
 
+    /// <summary>
+    /// Requests the persons from the Star Wars API.
+    /// </summary>
+    /// <returns>The persons of the first page.</returns>
     internal async Task<IEnumerable<Person>> GetAllPersons()
     {
         using HttpResponseMessage response = await this.swApiConnection.GetAsync("people/");
@@ -82,6 +105,11 @@ internal sealed class SwapiPersonProvider : IPersonProvider
         return this.ConvertIntoPersonList(deserializedList);
     }
 
+    /// <summary>
+    /// Converts the answer of the Star Wars API into persons.
+    /// </summary>
+    /// <param name="responseMessage">The answer, or <c>null</c> if there is none.</param>
+    /// <returns>The persons; empty if the answer holds none.</returns>
     private IEnumerable<Person> ConvertIntoPersonList(JsonResponseMessage? responseMessage)
     {
         if (responseMessage is null || responseMessage.results is null)
@@ -106,16 +134,20 @@ internal sealed class SwapiPersonProvider : IPersonProvider
         }
     }
 
+    /// <summary>
+    /// Releases the connection to the Star Wars API.
+    /// </summary>
+    /// <param name="disposing"><c>true</c> to release managed resources as well; <c>false</c> when the finalizer calls.</param>
     private void Dispose(bool disposing)
     {
-        if (!this.isDisposed)
+        if (!this.disposed)
         {
             if (disposing)
             {
                 this.swApiConnection.Dispose();
             }
 
-            this.isDisposed = true;
+            this.disposed = true;
         }
     }
 }

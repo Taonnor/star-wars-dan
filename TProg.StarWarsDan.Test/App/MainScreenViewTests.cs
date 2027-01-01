@@ -1,11 +1,11 @@
 ﻿// <copyright file="MainScreenViewTests.cs" company="TProg">
-//       2026 Licensed under the MIT License.
+//       2027 Licensed under the MIT License.
 // </copyright>
 
 using System.Reflection;
 using System.Windows.Controls;
 
-using Moq;
+using NSubstitute;
 
 using TProg.Framework.Mvvm.Api.Dialogs;
 using TProg.Framework.Mvvm.ViewModels;
@@ -95,13 +95,13 @@ public class MainScreenViewTests
     /// <returns>The shown window.</returns>
     private MainWindow CreateMainWindow(string[] names)
     {
-        Mock<IPersonProvider> mockPersonProvider = new();
-        _ = mockPersonProvider.SetupGet(provider => provider.Persons)
+        IPersonProvider mockPersonProvider = Substitute.For<IPersonProvider>();
+        _ = mockPersonProvider.Persons
             .Returns([.. names.Select(name => new Person { Name = name, BirthYear = "19BBY" })]);
 
         return TestApplication.Invoke(() =>
         {
-            PersonListViewModel personListViewModel = new(mockPersonProvider.Object, Mock.Of<IDialogService>());
+            PersonListViewModel personListViewModel = new(mockPersonProvider, Substitute.For<IDialogService>());
             this.context = new MainWindowContext(new MainScreenViewModel(personListViewModel), "StarWarsDan");
             this.window = new MainWindow { DataContext = this.context };
             this.window.Show();

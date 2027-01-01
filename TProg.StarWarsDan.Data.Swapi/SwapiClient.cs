@@ -1,5 +1,5 @@
 ﻿// <copyright file="SwapiClient.cs" company="TProg">
-//       2026 Licensed under the MIT License.
+//       2027 Licensed under the MIT License.
 // </copyright>
 
 using TProg.StarWarsDan.Data.Swapi.Api;
@@ -11,7 +11,14 @@ namespace TProg.StarWarsDan.Data.Swapi;
 /// </summary>
 internal sealed class SwapiClient : ISwapiClient
 {
+    /// <summary>
+    /// The client that sends the requests.
+    /// </summary>
     private readonly HttpClient httpClient = new();
+
+    /// <summary>
+    /// The disposed flag.
+    /// </summary>
     private bool disposed = false;
 
     /// <summary>
@@ -28,6 +35,14 @@ internal sealed class SwapiClient : ISwapiClient
     public Task<HttpResponseMessage> GetAsync(string endpoint) => this.httpClient.GetAsync(endpoint);
 
     /// <summary>
+    /// Finalizes an instance of the <see cref="SwapiClient"/> class.
+    /// </summary>
+    ~SwapiClient()
+    {
+        this.Dispose(false);
+    }
+
+    /// <summary>
     /// Releases the unmanaged resources used by the <see cref="SwapiClient"/> and optionally releases the managed resources.
     /// </summary>
     public void Dispose()
@@ -36,6 +51,10 @@ internal sealed class SwapiClient : ISwapiClient
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>
+    /// Releases the HTTP client.
+    /// </summary>
+    /// <param name="disposing"><c>true</c> to release managed resources as well; <c>false</c> when the finalizer calls.</param>
     private void Dispose(bool disposing)
     {
         if (!this.disposed)

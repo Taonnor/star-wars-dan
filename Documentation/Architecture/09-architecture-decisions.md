@@ -217,21 +217,26 @@ at a push.
 
 ## AD-10 — Analyzers and warnings as errors apply to every project
 
-**Status:** in effect · **Affects:** `Directory.Build.props`
+**Status:** in effect; `.editorconfig` as a copy since 2027-01-01 ([#39](https://github.com/Taonnor/star-wars-dan/issues/39)) · **Affects:** `Directory.Build.props`, `.editorconfig`
 
 **Context.** The code rules of the framework ran as scripts in the workspace, weekly and after editing.
+The `.editorconfig` was a version of its own and had drifted from the template unnoticed: it set `this.` on fields to
+`silent` and did not demand a byte order mark.
 
 **Decision.** `Directory.Build.props` sets `EnforceCodeStyleInBuild` and `TreatWarningsAsErrors` and
 references `TProg.Framework.Analyzers` once, with `PrivateAssets=all`, so that it applies to every project,
-including those without a reference to the framework.
+including those without a reference to the framework. The `.editorconfig` is a byte-identical copy of the one in
+`tprog-framework`.
 
 **Consequences.**
 
 * Every violation of a `TPROG` rule or of a `:warning` rule of the `.editorconfig` fails the build.
 * A framework package raise that brings new rules can break this build until the code follows.
+* The `.editorconfig` is copied again when the template changes, never edited here. No check compares the two.
 * Options without a severity stay review-only.
 
-**Alternatives considered.** Scripts outside the build, replaced by this decision.
+**Alternatives considered.** Scripts outside the build, replaced by this decision. An `.editorconfig` of its own —
+rejected: it had drifted without anyone noticing.
 
 ---
 
@@ -362,3 +367,24 @@ hover, selection and a focus ring.
 
 **Alternatives considered.** Keeping the `ListView` and adding a focus ring to its own style — rejected: it would
 repeat what the framework offers, and an example application should show how to use it.
+
+---
+
+## AD-16 — Test doubles come from NSubstitute
+
+**Status:** in effect since 2027-01-01 (decision of the maintainer, [#39](https://github.com/Taonnor/star-wars-dan/issues/39)) · **Affects:** `TProg.StarWarsDan.Test` · **Follows from:** [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
+
+**Context.** The tests used Moq, as the framework once did. The framework has since moved to NSubstitute, so this example
+showed something else than the template it is built on.
+
+**Decision.** NSubstitute, together with its analyzers, as in the framework. Moq is gone.
+
+**Consequences.**
+
+* The analyzers report a wrongly used test double at build time; without them it would silently check nothing.
+* A test states the calls it expects with `Received()`.
+* The test packages follow the versions of the framework; a raise there has to be repeated here by hand, and nothing reports a
+  difference.
+
+**Alternatives considered.** Keeping Moq — rejected: an example repository should show what the template shows. Both side by
+side — rejected: two ways to write the same test.

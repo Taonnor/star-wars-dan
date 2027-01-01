@@ -1,5 +1,5 @@
 ﻿// <copyright file="EditPersonDialogViewModelTests.cs" company="TProg">
-//       2026 Licensed under the MIT License.
+//       2027 Licensed under the MIT License.
 // </copyright>
 
 using TProg.StarWarsDan.Domain;
@@ -7,6 +7,9 @@ using TProg.StarWarsDan.Ui.ViewModels;
 
 namespace TProg.StarWarsDan.Test.Ui;
 
+/// <summary>
+/// Tests for <see cref="EditPersonDialogViewModel"/>.
+/// </summary>
 [TestFixture]
 public class EditPersonDialogViewModelTests
 {
@@ -27,79 +30,85 @@ public class EditPersonDialogViewModelTests
     }
 
     /// <summary>
-    /// Creates the object under test.
+    /// A new height is reported to the view.
     /// </summary>
-    /// <returns>A new <see cref="EditPersonDialogViewModel"/>.</returns>
-    private static EditPersonDialogViewModel CreateEditPersonDialogViewModel() => new();
-
     [Test]
-    public void PersonHeight_ShouldRaisePropertyChangedEvent()
+    public void TestPersonHeightRaisesPropertyChanged()
     {
         // Arrange
-        EditPersonDialogViewModel viewModel = new();
+        EditPersonDialogViewModel testObject = CreateEditPersonDialogViewModel();
         bool eventRaised = false;
-        viewModel.PropertyChanged += (sender, args) =>
+        testObject.PropertyChanged += (sender, args) =>
         {
-            if (args.PropertyName == nameof(viewModel.PersonHeight))
+            if (args.PropertyName == nameof(testObject.PersonHeight))
             {
                 eventRaised = true;
             }
         };
 
         // Act
-        viewModel.PersonHeight = 190;
+        testObject.PersonHeight = 190;
 
         // Assert
         Assert.That(eventRaised, Is.True);
     }
 
+    /// <summary>
+    /// A new birth year is reported to the view.
+    /// </summary>
     [Test]
-    public void BirthYear_ShouldRaisePropertyChangedEvent()
+    public void TestBirthYearRaisesPropertyChanged()
     {
         // Arrange
-        EditPersonDialogViewModel viewModel = new();
+        EditPersonDialogViewModel testObject = CreateEditPersonDialogViewModel();
         bool eventRaised = false;
-        viewModel.PropertyChanged += (sender, args) =>
+        testObject.PropertyChanged += (sender, args) =>
         {
-            if (args.PropertyName == nameof(viewModel.BirthYear))
+            if (args.PropertyName == nameof(testObject.BirthYear))
             {
                 eventRaised = true;
             }
         };
 
         // Act
-        viewModel.BirthYear = "20BBY";
+        testObject.BirthYear = "20BBY";
 
         // Assert
         Assert.That(eventRaised, Is.True);
     }
 
+    /// <summary>
+    /// A new gender is reported to the view.
+    /// </summary>
     [Test]
-    public void Gender_ShouldRaisePropertyChangedEvent()
+    public void TestGenderRaisesPropertyChanged()
     {
         // Arrange
-        EditPersonDialogViewModel viewModel = new();
+        EditPersonDialogViewModel testObject = CreateEditPersonDialogViewModel();
         bool eventRaised = false;
-        viewModel.PropertyChanged += (sender, args) =>
+        testObject.PropertyChanged += (sender, args) =>
         {
-            if (args.PropertyName == nameof(viewModel.Gender))
+            if (args.PropertyName == nameof(testObject.Gender))
             {
                 eventRaised = true;
             }
         };
 
         // Act
-        viewModel.Gender = Gender.Male;
+        testObject.Gender = Gender.Male;
 
         // Assert
         Assert.That(eventRaised, Is.True);
     }
 
+    /// <summary>
+    /// The dialog takes over the values of the person to be edited.
+    /// </summary>
     [Test]
-    public void EditedPerson_ShouldSetValuesCorrectly()
+    public void TestEditedPersonSetsTheValues()
     {
         // Arrange
-        EditPersonDialogViewModel viewModel = new();
+        EditPersonDialogViewModel testObject = CreateEditPersonDialogViewModel();
         Person person = new()
         {
             Name = "Leia Organa",
@@ -109,11 +118,17 @@ public class EditPersonDialogViewModelTests
         };
 
         // Act
-        viewModel.EditedPerson = person;
+        testObject.EditedPerson = person;
 
         // Assert
-        Assert.That(viewModel.PersonHeight, Is.EqualTo(person.Height));
-        Assert.That(viewModel.BirthYear, Is.EqualTo(person.BirthYear));
-        Assert.That(viewModel.Gender, Is.EqualTo(person.Gender));
+        Assert.That(testObject.PersonHeight, Is.EqualTo(person.Height));
+        Assert.That(testObject.BirthYear, Is.EqualTo(person.BirthYear));
+        Assert.That(testObject.Gender, Is.EqualTo(person.Gender));
     }
+
+    /// <summary>
+    /// Creates the object under test.
+    /// </summary>
+    /// <returns>A new <see cref="EditPersonDialogViewModel"/>.</returns>
+    private static EditPersonDialogViewModel CreateEditPersonDialogViewModel() => new();
 }

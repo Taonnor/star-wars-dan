@@ -6,8 +6,10 @@ Eine WPF-Anwendung, die Personendaten aus dem Star-Wars-Universum über die öff
 abruft, in einer Liste anzeigt und zum Bearbeiten in einem Dialog öffnet. Sie ist als
 Workshop-Beispiel entstanden und dient der Demonstration, nicht dem Produktivbetrieb.
 
-Der Datenzugriff ist hinter einer Abstraktion gekapselt: Die konkrete SWAPI-Anbindung lässt sich
-gegen eine andere Quelle austauschen, ohne die übrigen Projekte anzufassen. Die Anwendung baut auf
+Der Datenzugriff ist hinter einer Abstraktion gekapselt: Die Oberfläche kennt die Quelle nur über
+diese Abstraktion. Was ein Austausch der SWAPI-Anbindung sonst noch berührt, steht in
+[AD-01](Documentation/Architecture/09-architecture-decisions.md#ad-01--data-access-sits-behind-ipersonprovider).
+Die Anwendung baut auf
 `tprog-framework` auf, das die MVVM-Grundlage, die Fenster-Shell und die Dialoge beisteuert.
 
 ## Dokumentation

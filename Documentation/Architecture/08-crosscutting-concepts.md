@@ -69,7 +69,7 @@ in this repository.
 
 Interfaces for injected collaborators (`PersonListViewModel` creates its dialog view model itself, and the
 MEF constructor of `SwapiPersonProvider` creates its `SwapiClient`; the tests reach that through an `internal` constructor), `internal sealed` implementations, `InternalsVisibleTo` for the test
-project (set only by `App`, `Ui` and `Data.Swapi`), Moq doubles. The bootstrapper and `App` are not reachable by a test; see
+project (set only by `App`, `Ui` and `Data.Swapi`), NSubstitute doubles. The bootstrapper and `App` are not reachable by a test; see
 [chapter 10.3](10-quality-requirements.md#103-actual-test-coverage).
 
 ## 8.8 Documentation and Code Quality
