@@ -64,6 +64,7 @@ Per feature file, not per scenario; no tool checks it.
 | Feature file | Covered by | What is checked |
 | --- | --- | --- |
 | [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (key figures, tab key) | `PersonListViewModelTests`, `PersonTests`, `MainScreenViewTests` | The tab key stops only where the focus is visible (LIS-15). Average height; average birth year without `BBY`, with decimals, with `unknown`, missing and unreadable values; the ratio `1:2` |
+| [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (height and mass) | `SwapiPersonProviderTests` | Height and mass are read as the source writes them, with German and English regional settings (LIS-16); a value that is no number counts as 0 |
 | [`person-bearbeiten.feature`](../Requirements/EndUser/person-bearbeiten.feature) (partly) | `EditPersonDialogViewModelTests`, `PersonListViewModelTests`, `EditPersonDialogViewTests` | The gender is readable (BEA-13); the tab key stops only where the focus is visible (BEA-14). The dialog title, the values copied from the person; "OK" with a birth year that is not a number |
 | [`start-und-laden.feature`](../Requirements/EndUser/start-und-laden.feature) (partly) | `SwapiPersonProviderTests`, `PersonListViewModelTests`, `MainScreenViewModelTests` | Conversion of a person, loading through the provider, the forwarded load |
 

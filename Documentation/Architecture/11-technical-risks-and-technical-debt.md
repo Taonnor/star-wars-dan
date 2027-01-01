@@ -55,15 +55,15 @@ holds the old values. Derived from the code; what the dialog base class of the f
 
 **Remedy:** Load the values from the person at every opening, or reset on cancel.
 
-### R-05 🟠 Unreadable height and mass become 0, read by the current culture
+### R-05 🟠 Unreadable height and mass become 0
 
-**Location:** `TProg.StarWarsDan.Data.Swapi/SwapiPersonProvider.cs` — `ConvertIntoPersonList`
+**Location:** `TProg.StarWarsDan.Data.Swapi/SwapiPersonProvider.cs` — `ReadNumber`
 
-`double.TryParse(person.height, out …)` discards the result, so a value such as `unknown` becomes 0 and enters the average height. The parse also
-uses the current culture, so a value with a thousands separator reads differently by regional
-settings.
+A value such as `unknown` becomes 0, and the height then enters the average height. Until 2027-01-01 both were also read by the
+regional settings of the computer ([#52](https://github.com/Taonnor/star-wars-dan/issues/52)): with German settings
+`172.5` became 1725.
 
-**Remedy:** `InvariantCulture` with `NumberStyles.Float | NumberStyles.AllowThousands`; carry "unknown" as `double?` instead of 0.
+**Remedy:** Carry "unknown" as `double?` instead of 0.
 
 ### R-06 🟠 The SWAPI address is fixed, and there is no timeout or retry
 

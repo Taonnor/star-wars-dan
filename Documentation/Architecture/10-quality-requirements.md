@@ -83,7 +83,7 @@ The suite consists of three projects (NUnit, NSubstitute): `TProg.StarWarsDan.Mv
 | Area | Tested by | What is checked |
 | --- | --- | --- |
 | `Person` | `PersonTests` | Reading the birth year: with and without `BBY`, point and comma, texts that are no number |
-| `SwapiPersonProvider` | `SwapiPersonProviderTests` | Conversion of one JSON person; the constructor does not load; `LoadAsync` sets `Persons` and raises `PersonsChanged` once |
+| `SwapiPersonProvider` | `SwapiPersonProviderTests` | Conversion of one JSON person; height and mass with decimals and thousands, with German and English regional settings; missing and unreadable values count as 0; the constructor does not load; `LoadAsync` sets `Persons` and raises `PersonsChanged` once |
 | `PersonListViewModel` | `PersonListViewModelTests` | Property round trips; the average height, the average birth year with `BBY`, decimals, `unknown`, missing and unreadable values; "OK" with an unreadable birth year; the ratio `1:2`; `LoadAsync` goes through the provider |
 | `EditPersonDialogViewModel` | `EditPersonDialogViewModelTests` | The dialog title "Person bearbeiten"; change notification of the three properties; `EditedPerson` copies the values |
 | `MainScreenViewModel` | `MainScreenViewModelTests` | The injected view model is returned; `Dispose` and `LoadAsync` are forwarded |

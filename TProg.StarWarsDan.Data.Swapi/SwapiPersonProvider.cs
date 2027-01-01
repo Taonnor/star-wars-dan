@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.ComponentModel.Composition;
+using System.Globalization;
 using System.Text.Json;
 
 using TProg.StarWarsDan.Api;
@@ -100,6 +101,22 @@ internal sealed class SwapiPersonProvider : IPersonProvider
     }
 
     /// <summary>
+    /// Reads a number as the Star Wars API writes it, regardless of the current culture: a point separates the decimals, a
+    /// comma the thousands.
+    /// </summary>
+    /// <param name="text">The text of the API.</param>
+    /// <returns>The number; 0 if the text is missing or no finite number.</returns>
+    private static double ReadNumber(string? text)
+    {
+        NumberStyles styles = NumberStyles.Float | NumberStyles.AllowThousands;
+
+        // "NaN" and "Infinity" parse successfully but are no height and no mass
+        return double.TryParse(text, styles, CultureInfo.InvariantCulture, out double number) && double.IsFinite(number)
+            ? number
+            : 0;
+    }
+
+    /// <summary>
     /// Converts the answer of the Star Wars API into persons.
     /// </summary>
     /// <param name="responseMessage">The answer, or <c>null</c> if there is none.</param>
@@ -113,15 +130,13 @@ internal sealed class SwapiPersonProvider : IPersonProvider
 
         foreach (JsonResponsePerson person in responseMessage.results)
         {
-            _ = double.TryParse(person.height, out double height);
-            _ = double.TryParse(person.mass, out double mass);
             _ = Enum.TryParse(person.gender, true, out Gender gender);
 
             yield return new Person
             {
                 Name = person.name ?? string.Empty,
-                Height = height,
-                Mass = mass,
+                Height = ReadNumber(person.height),
+                Mass = ReadNumber(person.mass),
                 BirthYear = person.birth_year ?? string.Empty,
                 Gender = gender,
             };
