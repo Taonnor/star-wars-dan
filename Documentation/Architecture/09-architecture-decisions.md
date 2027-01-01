@@ -233,7 +233,8 @@ including those without a reference to the framework. The `.editorconfig` is a b
 * Every violation of a `TPROG` rule or of a `:warning` rule of the `.editorconfig` fails the build.
 * A framework package raise that brings new rules can break this build until the code follows.
 * The `.editorconfig` is copied again when the template changes, never edited here. No check compares the two.
-* Options without a severity stay review-only.
+* `dotnet format whitespace` checks `charset` and the whitespace options even where they carry no severity. The other
+  options without a severity stay review-only.
 
 **Alternatives considered.** Scripts outside the build, replaced by this decision. An `.editorconfig` of its own —
 rejected: it had drifted without anyone noticing.

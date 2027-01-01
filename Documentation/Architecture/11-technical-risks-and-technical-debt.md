@@ -51,7 +51,7 @@ repository.
 
 The values of the dialog are loaded from the person only when `EditedPerson` changes. Whoever types
 values and chooses "Abbrechen" sees them again when opening the same person, although the person
-holds the old values. Derived from the code; what the dialog base class of the framework does on cancel was not examined.
+holds the old values. Derived from the code and confirmed at the window on 2027-01-01.
 
 **Remedy:** Load the values from the person at every opening, or reset on cancel.
 
@@ -162,6 +162,18 @@ There is no Reqnroll and no binding; only a test that checks a whole scenario na
 untrue without a test turning red. See the [test concept](../Testing/README.md).
 
 **Remedy:** A project of its own, as a separate undertaking.
+
+### R-17 🟡 A test of the tab key failed once for an unknown reason
+
+**Location:** `TProg.StarWarsDan.Test/View/Views/EditPersonDialogViewTests.cs` — `TestTabKeyShowsFocusEverywhere`
+
+On 2027-01-01 the test failed once with "The keyboard focus got lost on the tour with the tab key. Stops so far:
+System.Windows.Controls.Button"; the 20 runs after that were green
+([#52](https://github.com/Taonnor/star-wars-dan/issues/52)). The cause is open. Supposed, not proven: the window of
+another program came to the front during the tour and took the keyboard focus.
+
+**Remedy:** When it happens again, record the message and the active window before repeating the run. In the nightly run a
+red test opens an issue by itself.
 
 ## 11.4 Strategic Risks
 
