@@ -14,7 +14,7 @@ step. Each is a candidate for an issue of its own; one that has been repaired si
 
 ### R-01 ✅ A birth year that is not a number raised a `FormatException`
 
-**Location:** `TProg.StarWarsDan.Domain/Person.cs` — `BirthYearBeforeYavin`; `TProg.StarWarsDan.Ui/ViewModels/PersonListViewModel.cs` — `UpdatePersonCalculations`
+**Location:** `TProg.StarWarsDan.Core/Api/Person.cs` — `BirthYearBeforeYavin`; `TProg.StarWarsDan.Mvvm/ViewModels/PersonListViewModel.cs` — `UpdatePersonCalculations`
 
 The average birth year was computed with `double.Parse` in the current culture. Text such as `abc` or `19 ABY`, or an
 empty field, raised a `FormatException` in the callback of the dialog; the `ErrorReporter` of the framework reports such an
@@ -27,7 +27,7 @@ average. The dialog deliberately does not reject the input: the birth year is fr
 
 ### R-02 🟠 An unknown gender counts as female
 
-**Location:** `TProg.StarWarsDan.Data.Swapi/SwapiPersonProvider.cs` — `ConvertIntoPersonList`; `TProg.StarWarsDan.Domain/Gender.cs`
+**Location:** `TProg.StarWarsDan.Data.Swapi/SwapiPersonProvider.cs` — `ConvertIntoPersonList`; `TProg.StarWarsDan.Core/Api/Gender.cs`
 
 `Enum.TryParse(person.gender, true, out gender)` discards its result. A value that is not `female` or
 `male` — such as `n/a`, `none`, `hermaphrodite` or a missing one — leaves the default, `Female` (value 0). The
@@ -47,7 +47,7 @@ repository.
 
 ### R-04 🟠 Abandoned input reappears when the dialog is opened again
 
-**Location:** `TProg.StarWarsDan.Ui/ViewModels/EditPersonDialogViewModel.cs` — `EditedPerson`
+**Location:** `TProg.StarWarsDan.Mvvm/ViewModels/EditPersonDialogViewModel.cs` — `EditedPerson`
 
 The values of the dialog are loaded from the person only when `EditedPerson` changes. Whoever types
 values and chooses "Abbrechen" sees them again when opening the same person, although the person
@@ -76,7 +76,7 @@ application ends at start with a clear message, which is early but hard.
 
 ### R-07 🟠 Invalid input in the height field is not described
 
-**Location:** `TProg.StarWarsDan.Ui/Views/EditPersonDialogView.xaml` — the height `TextBox`
+**Location:** `TProg.StarWarsDan.View/Views/EditPersonDialogView.xaml` — the height `TextBox`
 
 The text box is bound to a `double?`. The code has no message for text that is not a number; what WPF and the framework do with it was not determined.
 
@@ -84,7 +84,7 @@ The text box is bound to a `double?`. The code has no message for text that is n
 
 ### R-11 🟠 Start-up, error paths and most of the dialog result are not tested
 
-**Location:** `TProg.StarWarsDan.Test` — nothing for `StarWarsDanBootstrapper` and `App`; `OnDialogResult` only for the birth year
+**Location:** the three test projects — nothing for `StarWarsDanBootstrapper` and `App`; `OnDialogResult` only for the birth year
 
 See [10.3](10-quality-requirements.md#103-actual-test-coverage). The paths that produce the messages and exit codes of the
 requirements have no test; of the one that applies an edit, only "OK" with a changed birth year is tested.
@@ -93,7 +93,7 @@ requirements have no test; of the one that applies an edit, only "OK" with a cha
 
 ### R-12 🟡 A double click anywhere in the list opens the dialog
 
-**Location:** `TProg.StarWarsDan.Ui/Views/PersonListView.xaml` — the `MouseDoubleClick` trigger; `PersonListViewModel` — `OnDialogResult`
+**Location:** `TProg.StarWarsDan.View/Views/PersonListView.xaml` — the `MouseDoubleClick` trigger; `PersonListViewModel` — `OnDialogResult`
 
 The trigger sits on the list, so empty space counts as well. With no selection the dialog opens without a name, and "OK" does nothing
 because `OnDialogResult` returns without a selected person.
@@ -104,7 +104,7 @@ because `OnDialogResult` returns without a selected person.
 
 ### R-08 🟡 `ShowDialogCommand` creates a new command at every access
 
-**Location:** `TProg.StarWarsDan.Ui/ViewModels/PersonListViewModel.cs` — `ShowDialogCommand`
+**Location:** `TProg.StarWarsDan.Mvvm/ViewModels/PersonListViewModel.cs` — `ShowDialogCommand`
 
 The getter is `=> new(...)`. Each binding evaluation builds a new `ShowModalDialogUiCommand`.
 
@@ -112,7 +112,7 @@ The getter is `=> new(...)`. Each binding evaluation builds a new `ShowModalDial
 
 ### R-09 🟡 `dialogService` is assigned and never used
 
-**Location:** `TProg.StarWarsDan.Ui/ViewModels/PersonListViewModel.cs` — constructor
+**Location:** `TProg.StarWarsDan.Mvvm/ViewModels/PersonListViewModel.cs` — constructor
 
 The field is imported and assigned; only the tests mock it.
 
@@ -128,7 +128,7 @@ The prefix `TProg` and the application folder decide what is found ([AD-14](09-a
 
 ### R-16 🟡 No code of this repository disposes the provider
 
-**Location:** `TProg.StarWarsDan.Data.Swapi/SwapiPersonProvider.cs` — `Dispose`; `TProg.StarWarsDan.Ui/ViewModels/PersonListViewModel.cs` — `Dispose`
+**Location:** `TProg.StarWarsDan.Data.Swapi/SwapiPersonProvider.cs` — `Dispose`; `TProg.StarWarsDan.Mvvm/ViewModels/PersonListViewModel.cs` — `Dispose`
 
 `PersonListViewModel` detaches from the provider but does not dispose it; the provider and its `HttpClient` are released only if the container does it at the end. The framework calls the container's `Dispose` (`BootstrapperBase.Stop()` runs `OnStopped()` and then `Dispose()`, which disposes the container); `MainWindowContext` does not dispose the main screen. Not examined: whether `CompositionContainer.Dispose` disposes the disposable parts it created.
 
@@ -138,7 +138,7 @@ The prefix `TProg` and the application folder decide what is found ([AD-14](09-a
 
 ### R-13 🟡 The README says only `Data.Swapi` must be exchanged
 
-**Location:** `README.md` — section "Architekturhinweise"; `TProg.StarWarsDan.App/TProg.StarWarsDan.App.csproj`, `TProg.StarWarsDan.Test/TProg.StarWarsDan.Test.csproj`
+**Location:** `README.md` — section "Architekturhinweise"; `TProg.StarWarsDan.App/TProg.StarWarsDan.App.csproj`, `TProg.StarWarsDan.Data.Swapi.Test/TProg.StarWarsDan.Data.Swapi.Test.csproj`
 
 Besides the project, two project references must follow, and the replacement assembly must lie in the
 output folder under the prefix `TProg` ([AD-01](09-architecture-decisions.md#ad-01--data-access-sits-behind-ipersonprovider)). The README section is
@@ -156,7 +156,7 @@ Cosmetic. The section is kept byte for byte on purpose, except for the runtime v
 
 ### R-15 🟠 The scenarios are not executed
 
-**Location:** `Documentation/Requirements/` against `TProg.StarWarsDan.Test`
+**Location:** `Documentation/Requirements/` against the three test projects
 
 There is no Reqnroll and no binding; only a test that checks a whole scenario names it, by its id. A change of behaviour can leave a scenario
 untrue without a test turning red. See the [test concept](../Testing/README.md).

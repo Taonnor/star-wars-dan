@@ -26,8 +26,8 @@ carries none.
 
 | Level | State |
 | --- | --- |
-| Unit tests of the domain, view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with NSubstitute |
-| Tests of the views in a shown window | in place for the keyboard focus and the gender in the dialog — the same project, with `TProg.Framework.Testing` |
+| Unit tests of the domain types, view models and data access | in place — `TProg.StarWarsDan.Mvvm.Test` and `TProg.StarWarsDan.Data.Swapi.Test`, NUnit with NSubstitute, without WPF |
+| Tests of the views in a shown window | in place for the keyboard focus and the gender in the dialog — `TProg.StarWarsDan.Test`, with `TProg.Framework.Testing` |
 | Scenarios through the view model | not present |
 | Scenarios at the user interface | not present |
 
@@ -35,10 +35,12 @@ carries none.
 
 | What | Where |
 | --- | --- |
-| The test project | `TProg.StarWarsDan.Test`, a folder per project under test: `App/`, `Data/`, `Domain/`, `Ui/` |
-| Access to `internal` types | `InternalsVisibleToAttribute` in `App`, `Ui` and `Data.Swapi` |
+| Tests of `Mvvm` and `Core` | `TProg.StarWarsDan.Mvvm.Test`, a folder per project under test: `Mvvm/`, `Core/` |
+| Tests of `Data.Swapi` | `TProg.StarWarsDan.Data.Swapi.Test` |
+| Tests of the views | `TProg.StarWarsDan.Test`, in `View/`; the only test project that needs Windows |
+| Access to `internal` types | `InternalsVisibleToAttribute` in `Mvvm` and `Data.Swapi` |
 | Test doubles | NSubstitute doubles for `ISwapiClient`, `IPersonProvider`, `IDialogService`, `IPersonListViewModel` |
-| The WPF application of the view tests | `AssemblyWide` in the root namespace, an empty class derived from `TestApplicationSetUp` |
+| The WPF application of the view tests | `AssemblyWide` in the root namespace of `TProg.StarWarsDan.Test`, an empty class derived from `TestApplicationSetUp` |
 | The windows of the view tests | `MainWindow` and `DialogWindow` of the framework around the view, as in the running application |
 
 `TestApplication.LoadStyles` takes styles and views only from assemblies that are already loaded. A view test

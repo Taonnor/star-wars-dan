@@ -93,7 +93,7 @@ das Gewollte ist. Solche Stellen tragen `@wie-implementiert`, oft zusammen mit `
 und werden nicht als Ziel ausgegeben. Wo ein Verhalten nur aus dem Code abgeleitet und nicht am
 laufenden Fenster geprüft ist, sagt das ein Kommentar im Szenario.
 
-**Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an das Testprojekt gebunden;
+**Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an die Testprojekte gebunden;
 ein Test, der ein ganzes Szenario prüft, nennt nur dessen Kennung. Die vorhandenen Tests prüfen einzelne
 ViewModels, das Lesen des Geburtsjahrs, den Datenzugriff und an den Ansichten den sichtbaren Tastaturfokus
 und die Lesbarkeit des Geschlechts und folgen nur wenigen der hier

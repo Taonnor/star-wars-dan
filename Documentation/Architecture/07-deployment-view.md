@@ -20,7 +20,12 @@ The commands are in the README, section "Bauen und Testen".
 All assemblies lie in one folder next to the executable. This is not incidental: MEF builds its
 catalogue from the application folder by the name prefix `TProg`, so `TProg.StarWarsDan.Data.Swapi.dll`
 must be there and must keep the prefix ([AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)).
-That is why `App` references `Data.Swapi` although it does not use a type of it.
+That is why `App` references `Data.Swapi` and `View` although it does not use a type of them: the reference puts
+their assemblies, and `Mvvm` and `Core` with them, next to the executable.
+
+The folder must hold no assembly of an older state. The projects `Ui`, `Domain` and `Data.Api` are gone; if their
+DLLs are still in `bin`, MEF loads them as well, and the application shows an error at start. After a change of the
+project structure `bin` and `obj` are therefore emptied.
 
 ## 7.3 Target Platforms
 

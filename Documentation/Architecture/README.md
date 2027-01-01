@@ -49,25 +49,23 @@ at start.
 ```mermaid
 graph TB
     app["App<br/>composition root"]
-    ui["Ui<br/>view models and views"]
+    view["View<br/>views"]
+    mvvm["Mvvm<br/>view models"]
+    core["Core<br/>IPersonProvider, Person, Gender"]
     swapi["Data.Swapi<br/>SWAPI connection"]
-    dapi["Data.Api<br/>IPersonProvider"]
-    dom["Domain<br/>Person, Gender"]
     ext["SWAPI"]
 
-    app --> ui
+    app --> view
     app --> swapi
-    app --> dapi
-    ui --> dapi
-    ui --> dom
-    swapi --> dapi
-    dapi --> dom
+    view --> mvvm
+    mvvm --> core
+    swapi --> core
     swapi --> ext
 ```
 
 The compiler holds the direction of these arrows. What it does not hold is the discovery: MEF finds
-`Data.Swapi` by the name prefix at run time, which is why `App` references the project although the code does
-not use its types.
+`Data.Swapi`, `View` and `Mvvm` by the name prefix at run time, which is why `App` references `Data.Swapi` and `View`
+although the code does not use their types.
 
 ## Status and Method
 
