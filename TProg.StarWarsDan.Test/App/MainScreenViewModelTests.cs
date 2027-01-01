@@ -2,46 +2,92 @@
 //       2026 Licensed under the MIT License.
 // </copyright>
 
-using Moq;
+using NSubstitute;
 
 using TProg.StarWarsDan.App.ViewModels;
 using TProg.StarWarsDan.Ui.Api;
 
 namespace TProg.StarWarsDan.Test.App;
 
+#pragma warning disable CS8602 // Dereferenzierung eines möglichen Nullverweises.
+
+/// <summary>
+/// Tests for <see cref="MainScreenViewModel"/>.
+/// </summary>
 [TestFixture]
 public class MainScreenViewModelTests
 {
-    private Mock<IPersonListViewModel> mockPersonListViewModel;
-    private MainScreenViewModel viewModel;
+    /// <summary>
+    /// The view model of the person list.
+    /// </summary>
+    private IPersonListViewModel? mockPersonListViewModel;
 
+    /// <summary>
+    /// Creates the test doubles.
+    /// </summary>
     [SetUp]
-    public void SetUp()
-    {
-        this.mockPersonListViewModel = new Mock<IPersonListViewModel>();
-        this.viewModel = new MainScreenViewModel(this.mockPersonListViewModel.Object);
-    }
+    public void TestInitialize() => this.mockPersonListViewModel = Substitute.For<IPersonListViewModel>();
 
-    [Test]
-    public void PersonListViewModel_ShouldReturnInjectedInstance() => Assert.That(this.viewModel.PersonListViewModel, Is.EqualTo(this.mockPersonListViewModel.Object));
-
-    [Test]
-    public void Dispose_ShouldCallDisposeOnPersonListViewModel()
-    {
-        this.viewModel.Dispose();
-        this.mockPersonListViewModel.Verify(m => m.Dispose(), Times.Once);
-    }
-
-    [Test]
-    public async Task LoadAsync_ShouldLoadPersonListViewModel()
-    {
-        _ = this.mockPersonListViewModel.Setup(m => m.LoadAsync()).Returns(Task.CompletedTask);
-
-        await this.viewModel.LoadAsync();
-
-        this.mockPersonListViewModel.Verify(m => m.LoadAsync(), Times.Once);
-    }
-
+    /// <summary>
+    /// Disposes the test doubles.
+    /// </summary>
     [TearDown]
-    public void TearDown() => this.viewModel.Dispose();
+    public void TestTeardown() => this.mockPersonListViewModel?.Dispose();
+
+    /// <summary>
+    /// The main screen shows the person list it was given.
+    /// </summary>
+    [Test]
+    public void TestPersonListViewModel()
+    {
+        // Arrange
+        using MainScreenViewModel testObject = this.CreateMainScreenViewModel();
+
+        // Act
+        IPersonListViewModel result = testObject.PersonListViewModel;
+
+        // Assert
+        Assert.That(result, Is.EqualTo(this.mockPersonListViewModel));
+    }
+
+    /// <summary>
+    /// Disposing the main screen disposes the person list.
+    /// </summary>
+    [Test]
+    public void TestDispose()
+    {
+        // Arrange
+        MainScreenViewModel testObject = this.CreateMainScreenViewModel();
+
+        // Act
+        testObject.Dispose();
+
+        // Assert
+        this.mockPersonListViewModel.Received(1).Dispose();
+    }
+
+    /// <summary>
+    /// Loading the main screen loads the person list.
+    /// </summary>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Test]
+    public async Task TestLoadAsync()
+    {
+        // Arrange
+        using MainScreenViewModel testObject = this.CreateMainScreenViewModel();
+
+        // Act
+        await testObject.LoadAsync();
+
+        // Assert
+        await this.mockPersonListViewModel.Received(1).LoadAsync();
+    }
+
+    /// <summary>
+    /// Creates the object under test.
+    /// </summary>
+    /// <returns>A new <see cref="MainScreenViewModel"/>.</returns>
+    private MainScreenViewModel CreateMainScreenViewModel() => new(this.mockPersonListViewModel!);
 }
+
+#pragma warning restore CS8602 // Dereferenzierung eines möglichen Nullverweises.

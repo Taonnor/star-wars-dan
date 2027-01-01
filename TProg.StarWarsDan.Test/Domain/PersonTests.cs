@@ -16,28 +16,35 @@ public class PersonTests
     /// A number is read with or without the suffix, with a point or a comma; everything else is no birth year.
     /// </summary>
     /// <param name="birthYear">The birth year as text.</param>
-    /// <returns>The number that was read, or <c>null</c>.</returns>
-    [TestCase("19BBY", ExpectedResult = 19)]
-    [TestCase("19 BBY", ExpectedResult = 19)]
-    [TestCase("19", ExpectedResult = 19)]
-    [TestCase("41.9BBY", ExpectedResult = 41.9)]
-    [TestCase("41,9BBY", ExpectedResult = 41.9)]
-    [TestCase("1.234,5BBY", ExpectedResult = null)]
-    [TestCase("-19BBY", ExpectedResult = null)]
-    [TestCase("19 ABY", ExpectedResult = null)]
-    [TestCase("NaN", ExpectedResult = null)]
-    [TestCase("Infinity", ExpectedResult = null)]
-    [TestCase("unknown", ExpectedResult = null)]
-    [TestCase("", ExpectedResult = null)]
-    public double? BirthYearBeforeYavin_Text_ReadsNumberOrNull(string birthYear)
+    /// <param name="expected">The number that is read, or <c>null</c>.</param>
+    [TestCase("19BBY", 19d)]
+    [TestCase("19 BBY", 19d)]
+    [TestCase("19", 19d)]
+    [TestCase("41.9BBY", 41.9)]
+    [TestCase("41,9BBY", 41.9)]
+    [TestCase("1.234,5BBY", null)]
+    [TestCase("-19BBY", null)]
+    [TestCase("19 ABY", null)]
+    [TestCase("NaN", null)]
+    [TestCase("Infinity", null)]
+    [TestCase("unknown", null)]
+    [TestCase("", null)]
+    public void TestBirthYearBeforeYavin(string birthYear, double? expected)
     {
         // Arrange
-        Person testObject = new() { Name = "Luke", BirthYear = birthYear };
+        Person testObject = CreatePerson(birthYear);
 
         // Act
         double? result = testObject.BirthYearBeforeYavin;
 
-        // Assert: against ExpectedResult
-        return result;
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
     }
+
+    /// <summary>
+    /// Creates the object under test.
+    /// </summary>
+    /// <param name="birthYear">The birth year as text.</param>
+    /// <returns>A new <see cref="Person"/>.</returns>
+    private static Person CreatePerson(string birthYear) => new() { Name = "Luke", BirthYear = birthYear };
 }

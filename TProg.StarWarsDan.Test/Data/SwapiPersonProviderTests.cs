@@ -4,7 +4,7 @@
 
 using System.Net;
 
-using Moq;
+using NSubstitute;
 
 using TProg.StarWarsDan.Data.Swapi;
 using TProg.StarWarsDan.Data.Swapi.Api;
@@ -12,15 +12,39 @@ using TProg.StarWarsDan.Domain;
 
 namespace TProg.StarWarsDan.Test.Data;
 
+#pragma warning disable CS8602 // Dereferenzierung eines möglichen Nullverweises.
+
+/// <summary>
+/// Tests for <see cref="SwapiPersonProvider"/>.
+/// </summary>
 [TestFixture]
 public class SwapiPersonProviderTests
 {
+    /// <summary>
+    /// The connection to the Star Wars API.
+    /// </summary>
+    private ISwapiClient? mockSwapiClient;
+
+    /// <summary>
+    /// Creates the test doubles.
+    /// </summary>
+    [SetUp]
+    public void TestInitialize() => this.mockSwapiClient = Substitute.For<ISwapiClient>();
+
+    /// <summary>
+    /// Disposes the test doubles.
+    /// </summary>
+    [TearDown]
+    public void TestTeardown() => this.mockSwapiClient?.Dispose();
+
+    /// <summary>
+    /// The answer of the API is turned into persons with all their values.
+    /// </summary>
+    /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public async Task GetAllPersons_ReturnsPersons()
+    public async Task TestGetAllPersons()
     {
         // Arrange
-        Mock<ISwapiClient> mockSwapiClient = new();
-
         JsonResponseMessage jsonResponse = new()
         {
             results =
@@ -36,17 +60,17 @@ public class SwapiPersonProviderTests
             ]
         };
 
-        _ = mockSwapiClient.Setup(client => client.GetAsync("people/"))
-            .ReturnsAsync(() => new()
+        _ = this.mockSwapiClient.GetAsync("people/")
+            .Returns(_ => Task.FromResult(new HttpResponseMessage
             {
                 StatusCode = HttpStatusCode.OK,
                 Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(jsonResponse))
-            });
+            }));
 
-        using SwapiPersonProvider swapiPersonProvider = new(mockSwapiClient.Object);
+        using SwapiPersonProvider testObject = this.CreateSwapiPersonProvider();
 
         // Act
-        IEnumerable<Person> persons = await swapiPersonProvider.GetAllPersons();
+        IEnumerable<Person> persons = await testObject.GetAllPersons();
 
         // Assert
         List<Person> personsList = [.. persons];
@@ -59,26 +83,32 @@ public class SwapiPersonProviderTests
         Assert.That(personsList[0].Gender, Is.EqualTo(Gender.Male));
     }
 
+    /// <summary>
+    /// Creating the provider loads nothing yet.
+    /// </summary>
+    /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public void Constructor_DoesNotLoad()
+    public async Task TestConstructorDoesNotLoad()
     {
         // Arrange
-        Mock<ISwapiClient> mockSwapiClient = new();
+        // Nothing to prepare beyond the test doubles
 
         // Act
-        using SwapiPersonProvider swapiPersonProvider = new(mockSwapiClient.Object);
+        using SwapiPersonProvider testObject = this.CreateSwapiPersonProvider();
 
         // Assert
-        mockSwapiClient.Verify(client => client.GetAsync(It.IsAny<string>()), Times.Never);
-        Assert.That(swapiPersonProvider.Persons, Is.Empty);
+        await this.mockSwapiClient.DidNotReceive().GetAsync(Arg.Any<string>());
+        Assert.That(testObject.Persons, Is.Empty);
     }
 
+    /// <summary>
+    /// Loading sets the persons and reports the change once.
+    /// </summary>
+    /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public async Task LoadAsync_SetsPersonsAndRaisesPersonsChanged()
+    public async Task TestLoadAsync()
     {
         // Arrange
-        Mock<ISwapiClient> mockSwapiClient = new();
-
         JsonResponseMessage jsonResponse = new()
         {
             results =
@@ -87,22 +117,30 @@ public class SwapiPersonProviderTests
             ]
         };
 
-        _ = mockSwapiClient.Setup(client => client.GetAsync("people/"))
-            .ReturnsAsync(() => new()
+        _ = this.mockSwapiClient.GetAsync("people/")
+            .Returns(_ => Task.FromResult(new HttpResponseMessage
             {
                 StatusCode = HttpStatusCode.OK,
                 Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(jsonResponse))
-            });
+            }));
 
-        using SwapiPersonProvider swapiPersonProvider = new(mockSwapiClient.Object);
+        using SwapiPersonProvider testObject = this.CreateSwapiPersonProvider();
         int changedCount = 0;
-        swapiPersonProvider.PersonsChanged += () => changedCount++;
+        testObject.PersonsChanged += () => changedCount++;
 
         // Act
-        await swapiPersonProvider.LoadAsync();
+        await testObject.LoadAsync();
 
         // Assert
         Assert.That(changedCount, Is.EqualTo(1));
-        Assert.That(swapiPersonProvider.Persons.Select(p => p.Name), Is.EqualTo(new[] { "Leia Organa" }));
+        Assert.That(testObject.Persons.Select(p => p.Name), Is.EqualTo(new[] { "Leia Organa" }));
     }
+
+    /// <summary>
+    /// Creates the object under test.
+    /// </summary>
+    /// <returns>A new <see cref="SwapiPersonProvider"/>.</returns>
+    private SwapiPersonProvider CreateSwapiPersonProvider() => new(this.mockSwapiClient!);
 }
+
+#pragma warning restore CS8602 // Dereferenzierung eines möglichen Nullverweises.

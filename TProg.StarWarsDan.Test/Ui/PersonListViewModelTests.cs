@@ -5,7 +5,7 @@
 using System.ComponentModel.Composition;
 using System.ComponentModel.Composition.Hosting;
 
-using Moq;
+using NSubstitute;
 
 using TProg.Framework.Core.Mef;
 using TProg.Framework.Mvvm.Api.Dialogs;
@@ -15,63 +15,122 @@ using TProg.StarWarsDan.Ui.ViewModels;
 
 namespace TProg.StarWarsDan.Test.Ui;
 
+#pragma warning disable CS8602 // Dereferenzierung eines möglichen Nullverweises.
+
+/// <summary>
+/// Tests for <see cref="PersonListViewModel"/>.
+/// </summary>
 [TestFixture]
 public class PersonListViewModelTests
 {
-    private Mock<IPersonProvider> mockPersonProvider;
-    private Mock<IDialogService> mockDialogService;
-    private PersonListViewModel viewModel;
+    /// <summary>
+    /// The provider of the persons.
+    /// </summary>
+    private IPersonProvider? mockPersonProvider;
 
+    /// <summary>
+    /// The service that shows the dialogs.
+    /// </summary>
+    private IDialogService? mockDialogService;
+
+    /// <summary>
+    /// Creates the test doubles; the provider has no persons yet.
+    /// </summary>
     [SetUp]
-    public void SetUp()
+    public void TestInitialize()
     {
-        this.mockPersonProvider = new Mock<IPersonProvider>();
-        this.mockDialogService = new Mock<IDialogService>();
-        this.viewModel = new PersonListViewModel(this.mockPersonProvider.Object, this.mockDialogService.Object);
+        this.mockPersonProvider = Substitute.For<IPersonProvider>();
+        _ = this.mockPersonProvider.Persons.Returns([]);
+        this.mockDialogService = Substitute.For<IDialogService>();
     }
 
+    /// <summary>
+    /// Disposes the test doubles.
+    /// </summary>
     [TearDown]
-    public void TearDown() => this.viewModel.Dispose();
-
-    [Test]
-    public void Persons_SetAndGet_ReturnsCorrectValue()
+    public void TestTeardown()
     {
-        List<Person> persons = [new Person { Name = "Luke", Height = 172, BirthYear = "19BBY", Gender = Gender.Male }];
-        this.viewModel.Persons = persons;
-        Assert.That(this.viewModel.Persons, Is.EqualTo(persons));
+        this.mockPersonProvider?.Dispose();
+        this.mockDialogService?.Dispose();
     }
 
+    /// <summary>
+    /// The list holds the persons that were set.
+    /// </summary>
     [Test]
-    public void SelectedPerson_SetAndGet_ReturnsCorrectValue()
+    public void TestPersons()
     {
+        // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
+        List<Person> persons = [new Person { Name = "Luke", Height = 172, BirthYear = "19BBY", Gender = Gender.Male }];
+
+        // Act
+        testObject.Persons = persons;
+
+        // Assert
+        Assert.That(testObject.Persons, Is.EqualTo(persons));
+    }
+
+    /// <summary>
+    /// The selected person is the one that was set.
+    /// </summary>
+    [Test]
+    public void TestSelectedPerson()
+    {
+        // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         Person person = new()
         { Name = "Leia", Height = 150, BirthYear = "19BBY", Gender = Gender.Female };
-        this.viewModel.SelectedPerson = person;
-        Assert.That(this.viewModel.SelectedPerson, Is.EqualTo(person));
+
+        // Act
+        testObject.SelectedPerson = person;
+
+        // Assert
+        Assert.That(testObject.SelectedPerson, Is.EqualTo(person));
     }
 
+    /// <summary>
+    /// The average height is the mean of all heights.
+    /// </summary>
     [Test]
-    public void AveragePersonSizes_CalculatesCorrectly()
+    [Category("LIS-04")]
+    public void TestAveragePersonSizes()
     {
+        // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons =
         [
             new Person { Name = "Luke", Height = 172, BirthYear = "19BBY", Gender = Gender.Male },
             new Person { Name = "Leia", Height = 150, BirthYear = "19BBY", Gender = Gender.Female }
         ];
-        this.viewModel.Persons = persons;
-        Assert.That(this.viewModel.AveragePersonSizes, Is.EqualTo(161));
+
+        // Act
+        testObject.Persons = persons;
+
+        // Assert
+        Assert.That(testObject.AveragePersonSizes, Is.EqualTo(161));
     }
 
+    /// <summary>
+    /// The average birth year counts the years without the suffix.
+    /// </summary>
     [Test]
-    public void AveragePersonBirthYears_CalculatesCorrectly()
+    [Category("LIS-06")]
+    public void TestAveragePersonBirthYears()
     {
+        // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons =
         [
             new Person { Name = "Luke", Height = 172, BirthYear = "19BBY", Gender = Gender.Male },
             new Person { Name = "Leia", Height = 150, BirthYear = "23BBY", Gender = Gender.Female }
         ];
-        this.viewModel.Persons = persons;
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(21));
+
+        // Act
+        testObject.Persons = persons;
+
+        // Assert
+        Assert.That(testObject.AveragePersonBirthYears, Is.EqualTo(21));
     }
 
     /// <summary>
@@ -80,16 +139,17 @@ public class PersonListViewModelTests
     [Test]
     [Category("LIS-08")]
     [SetCulture("de-DE")]
-    public void AveragePersonBirthYears_DecimalYearsInGermanCulture_CountWithTheirValue()
+    public void TestAveragePersonBirthYearsWithDecimalYearsInGermanCulture()
     {
         // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons = CreatePersons("41.9BBY", "19,1BBY");
 
         // Act
-        this.viewModel.Persons = persons;
+        testObject.Persons = persons;
 
         // Assert
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(30.5).Within(1e-9));
+        Assert.That(testObject.AveragePersonBirthYears, Is.EqualTo(30.5).Within(1e-9));
     }
 
     /// <summary>
@@ -98,16 +158,17 @@ public class PersonListViewModelTests
     [Test]
     [Category("LIS-08")]
     [SetCulture("en-US")]
-    public void AveragePersonBirthYears_DecimalYearsInEnglishCulture_CountWithTheirValue()
+    public void TestAveragePersonBirthYearsWithDecimalYearsInEnglishCulture()
     {
         // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons = CreatePersons("41.9BBY", "19,1BBY");
 
         // Act
-        this.viewModel.Persons = persons;
+        testObject.Persons = persons;
 
         // Assert
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(30.5).Within(1e-9));
+        Assert.That(testObject.AveragePersonBirthYears, Is.EqualTo(30.5).Within(1e-9));
     }
 
     /// <summary>
@@ -115,16 +176,17 @@ public class PersonListViewModelTests
     /// </summary>
     [Test]
     [Category("LIS-09")]
-    public void AveragePersonBirthYears_MissingOrUnreadableYears_DoNotCount()
+    public void TestAveragePersonBirthYearsWithMissingOrUnreadableYears()
     {
         // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons = CreatePersons("19BBY", "23BBY", "abc", string.Empty);
 
         // Act
-        this.viewModel.Persons = persons;
+        testObject.Persons = persons;
 
         // Assert
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(21).Within(1e-9));
+        Assert.That(testObject.AveragePersonBirthYears, Is.EqualTo(21).Within(1e-9));
     }
 
     /// <summary>
@@ -132,16 +194,17 @@ public class PersonListViewModelTests
     /// </summary>
     [Test]
     [Category("LIS-07")]
-    public void AveragePersonBirthYears_UnknownYear_DoesNotCount()
+    public void TestAveragePersonBirthYearsWithUnknownYear()
     {
         // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons = CreatePersons("19BBY", "23BBY", "unknown");
 
         // Act
-        this.viewModel.Persons = persons;
+        testObject.Persons = persons;
 
         // Assert
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(21).Within(1e-9));
+        Assert.That(testObject.AveragePersonBirthYears, Is.EqualTo(21).Within(1e-9));
     }
 
     /// <summary>
@@ -149,16 +212,17 @@ public class PersonListViewModelTests
     /// </summary>
     [Test]
     [Category("LIS-10")]
-    public void AveragePersonBirthYears_OnlyUnknownYears_IsZero()
+    public void TestAveragePersonBirthYearsWithOnlyUnknownYears()
     {
         // Arrange
-        this.viewModel.Persons = CreatePersons("19BBY");
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
+        testObject.Persons = CreatePersons("19BBY");
 
         // Act
-        this.viewModel.Persons = CreatePersons("unknown", "unknown");
+        testObject.Persons = CreatePersons("unknown", "unknown");
 
         // Assert
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.Zero);
+        Assert.That(testObject.AveragePersonBirthYears, Is.Zero);
     }
 
     /// <summary>
@@ -169,40 +233,42 @@ public class PersonListViewModelTests
     [TestCase("19ABY")]
     [TestCase("")]
     [Category("BEA-10")]
-    public void ShowDialogCommand_AcceptedWithUnreadableBirthYear_DoesNotCount(string input)
+    public void TestShowDialogCommandWithUnreadableBirthYear(string input)
     {
         // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons = CreatePersons("19BBY", "23BBY");
         Person first = persons[0];
         Person second = persons[1];
-        this.viewModel.Persons = persons;
-        this.viewModel.SelectedPerson = first;
+        testObject.Persons = persons;
+        testObject.SelectedPerson = first;
 
         List<string?> shownBirthYears = [];
         _ = this.mockDialogService
-            .Setup(d => d.ShowModalDialog(It.IsAny<IDialogViewModel>(), It.IsAny<IDialogProperties?>()))
-            .Callback<IDialogViewModel, IDialogProperties?>((dialog, _) =>
+            .ShowModalDialog(Arg.Any<IDialogViewModel>(), Arg.Any<IDialogProperties?>())
+            .Returns(call =>
             {
-                EditPersonDialogViewModel editDialog = (EditPersonDialogViewModel)dialog;
+                EditPersonDialogViewModel editDialog = (EditPersonDialogViewModel)call.Arg<IDialogViewModel>();
                 shownBirthYears.Add(editDialog.BirthYear);
                 editDialog.BirthYear = input;
-            })
-            .ReturnsAsync(DialogResult.Accepted);
+
+                return Task.FromResult(DialogResult.Accepted);
+            });
 
         using CompositionContainer container = new();
-        container.ComposeExportedValue(this.mockDialogService.Object);
+        container.ComposeExportedValue(this.mockDialogService!);
         void ComposePart(IPartImportsSatisfiedNotification part) => _ = container.SatisfyImportsOnce(part);
         PartComposing.Instance.SatisfyImports += ComposePart;
 
         try
         {
             // Act
-            this.viewModel.ShowDialogCommand.Execute(null);
+            testObject.ShowDialogCommand.Execute(null);
 
             // Selecting another person in between makes the dialog load its values again
-            this.viewModel.SelectedPerson = second;
-            this.viewModel.SelectedPerson = first;
-            this.viewModel.ShowDialogCommand.Execute(null);
+            testObject.SelectedPerson = second;
+            testObject.SelectedPerson = first;
+            testObject.ShowDialogCommand.Execute(null);
         }
         finally
         {
@@ -210,31 +276,48 @@ public class PersonListViewModelTests
         }
 
         // Assert
-        Assert.That(this.viewModel.AveragePersonBirthYears, Is.EqualTo(23));
+        Assert.That(testObject.AveragePersonBirthYears, Is.EqualTo(23));
         Assert.That(shownBirthYears, Is.EqualTo(new[] { "19BBY", input }));
     }
 
+    /// <summary>
+    /// The ratio names female before male.
+    /// </summary>
     [Test]
-    public void MaleFemaleRatio_CalculatesCorrectly()
+    [Category("LIS-11")]
+    public void TestMaleFemaleRatio()
     {
+        // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
         List<Person> persons =
         [
             new Person { Name = "Luke", Height = 172, BirthYear = "19BBY", Gender = Gender.Male },
             new Person { Name = "Leia", Height = 172, BirthYear = "19BBY", Gender = Gender.Female },
             new Person { Name = "Vader", Height = 172, BirthYear = "19BBY", Gender = Gender.Male }
         ];
-        this.viewModel.Persons = persons;
-        Assert.That(this.viewModel.MaleFemaleRatio, Is.EqualTo("1:2"));
+
+        // Act
+        testObject.Persons = persons;
+
+        // Assert
+        Assert.That(testObject.MaleFemaleRatio, Is.EqualTo("1:2"));
     }
 
+    /// <summary>
+    /// Loading the list loads through the provider.
+    /// </summary>
+    /// <returns>A task that completes when the test is done.</returns>
     [Test]
-    public async Task LoadAsync_LoadsThroughProvider()
+    public async Task TestLoadAsync()
     {
-        _ = this.mockPersonProvider.Setup(p => p.LoadAsync()).Returns(Task.CompletedTask);
+        // Arrange
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
 
-        await this.viewModel.LoadAsync();
+        // Act
+        await testObject.LoadAsync();
 
-        this.mockPersonProvider.Verify(p => p.LoadAsync(), Times.Once);
+        // Assert
+        await this.mockPersonProvider.Received(1).LoadAsync();
     }
 
     /// <summary>
@@ -244,4 +327,12 @@ public class PersonListViewModelTests
     /// <returns>The persons.</returns>
     private static List<Person> CreatePersons(params string[] birthYears)
         => [.. birthYears.Select(birthYear => new Person { Name = "Luke", BirthYear = birthYear, Gender = Gender.Male })];
+
+    /// <summary>
+    /// Creates the object under test.
+    /// </summary>
+    /// <returns>A new <see cref="PersonListViewModel"/>.</returns>
+    private PersonListViewModel CreatePersonListViewModel() => new(this.mockPersonProvider!, this.mockDialogService!);
 }
+
+#pragma warning restore CS8602 // Dereferenzierung eines möglichen Nullverweises.
