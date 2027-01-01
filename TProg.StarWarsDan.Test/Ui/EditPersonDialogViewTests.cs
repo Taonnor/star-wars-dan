@@ -71,7 +71,7 @@ public class EditPersonDialogViewTests
     {
         // Arrange
         DialogWindow testObject = this.CreateDialogWindow();
-        ComboBox comboBox = TestApplication.Invoke(() => GetDescendants(testObject).OfType<ComboBox>().Single());
+        ComboBox comboBox = TestApplication.Invoke(() => VisualTree.FindDescendants<ComboBox>(testObject).Single());
 
         // Act
         TestApplication.Invoke(() => comboBox.IsDropDownOpen = true);
@@ -80,18 +80,20 @@ public class EditPersonDialogViewTests
         // Assert
         TestApplication.Invoke(() =>
         {
-            TextBlock field = GetDescendants(comboBox).OfType<TextBlock>().Single();
+            TextBlock field = VisualTree.FindDescendants<TextBlock>(comboBox).Single();
             TextBlock[] entries = [.. comboBox.Items.Cast<object>()
                 .Select(comboBox.ItemContainerGenerator.ContainerFromItem)
-                .SelectMany(GetDescendants)
-                .OfType<TextBlock>()];
+                .SelectMany(VisualTree.FindDescendants<TextBlock>)];
 
             Assert.That(entries.Select(entry => entry.Text), Is.EqualTo(new[] { "weiblich", "männlich" }));
             foreach (TextBlock text in entries.Prepend(field))
             {
                 Assert.That(GetBrightness(text.Foreground), Is.GreaterThan(0.7), $"The letters of '{text.Text}' are dark.");
-                Assert.That(GetBrightness(GetGround(text)), Is.LessThan(0.5), $"The ground of '{text.Text}' is light.");
+                Assert.That(GetBrightness(VisualTree.GetBackgroundBehind(text)), Is.LessThan(0.5), $"The ground of '{text.Text}' is light.");
             }
+
+            // The template paints the field next to the text, not around it, so GetBackgroundBehind does not see it
+            Assert.That(GetBrightness(comboBox.Background), Is.LessThan(0.5), "The ground of the field is light.");
         });
     }
 
@@ -128,42 +130,6 @@ public class EditPersonDialogViewTests
         this.window.Show();
         return this.window;
     });
-
-    /// <summary>
-    /// Gets all elements below an element in the visual tree.
-    /// </summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The elements below it.</returns>
-    private static IEnumerable<DependencyObject> GetDescendants(DependencyObject element) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element))
-            .Select(index => VisualTreeHelper.GetChild(element, index))
-            .SelectMany(child => GetDescendants(child).Prepend(child));
-
-    /// <summary>
-    /// Gets the brush that the user sees behind a text: the nearest background above it that is not transparent.
-    /// </summary>
-    /// <param name="text">The text.</param>
-    /// <returns>The brush, or <see langword="null"/> if there is none.</returns>
-    private static Brush? GetGround(TextBlock text)
-    {
-        for (DependencyObject? element = text; element != null; element = VisualTreeHelper.GetParent(element))
-        {
-            Brush? background = element switch
-            {
-                Border border => border.Background,
-                Panel panel => panel.Background,
-                Control control => control.Background,
-                _ => null
-            };
-
-            if (background is SolidColorBrush { Color.A: > 0 })
-            {
-                return background;
-            }
-        }
-
-        return null;
-    }
 
     /// <summary>
     /// Gets the brightness of a brush, from 0 for black to 1 for white.
