@@ -16,7 +16,7 @@ names there, no user expectations here. How the tests relate to the scenarios is
 | 4 | [Solution Strategy](04-solution-strategy.md) | The fundamental choices and how each quality goal is reached |
 | 5 | [Building Block View](05-building-block-view.md) | Projects and their types |
 | 6 | [Runtime View](06-runtime-view.md) | Start and loading, editing, failure and shutdown |
-| 7 | [Deployment View](07-deployment-view.md) | Build, delivery, the two workflows |
+| 7 | [Deployment View](07-deployment-view.md) | Build, delivery, the three workflows |
 | 8 | [Cross-cutting Concepts](08-crosscutting-concepts.md) | Composition, error handling, threading, resources, user interface |
 | 9 | [Architecture Decisions](09-architecture-decisions.md) | The decisions (`AD-xx`) with context, consequences and alternatives |
 | 10 | [Quality Requirements](10-quality-requirements.md) | Quality tree, scenarios with an honest status, actual test coverage |
@@ -75,8 +75,8 @@ This documentation was **reconstructed from the source, the project files, the w
 and the repository history** in December 2026. It describes the system **as it is**, not as it was meant to
 be, and changed no code.
 
-* **Contradictions are recorded, not smoothed.** Where the README says something the code does not,
-  chapter 11 holds the entry and the README stays as it is (`R-13`).
+* **Contradictions are recorded, not smoothed.** Where the submission text in the README says something
+  the code does not, chapter 11 holds the entry and that text stays as it is (`R-13`).
 * **Behaviour that arose by accident is recorded as it is.** The requirements mark it
   `@wie-implementiert`; the findings are not repaired here.
 * **The decisions in [chapter 9](09-architecture-decisions.md) are inferred** from the structure they

@@ -144,7 +144,7 @@ Besides the project, two project references must follow, and the replacement ass
 output folder under the prefix `TProg` ([AD-01](09-architecture-decisions.md#ad-01--data-access-sits-behind-ipersonprovider)). The README section is
 the unchanged submission text and stays; this chapter records the difference.
 
-**Remedy:** Leave the submission text; point to AD-01 from the documentation section.
+**Remedy:** Leave the submission text. The introduction of the README states the limit and points to AD-01.
 
 ### R-14 🟡 Typos in the unchanged README section
 

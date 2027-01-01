@@ -19,13 +19,14 @@ change that is a separate undertaking; until then a behaviour can change without
 
 **What connects a test to its scenario is the id.** Every scenario carries one
 ([Requirements](../Requirements/README.md)), and a new or changed test that checks a scenario names it
-as its category, such as `[Category("BEA-10")]`. Tests from before the ids carry none.
+as its category, such as `[Category("BEA-10")]`. A test that checks only part of a scenario or an edge case
+carries none.
 
 ## 2. Test Pyramid
 
 | Level | State |
 | --- | --- |
-| Unit tests of the domain, view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with Moq |
+| Unit tests of the domain, view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with NSubstitute |
 | Tests of the views in a shown window | in place for the keyboard focus and the gender in the dialog — the same project, with `TProg.Framework.Testing` |
 | Scenarios through the view model | not present |
 | Scenarios at the user interface | not present |
@@ -36,7 +37,7 @@ as its category, such as `[Category("BEA-10")]`. Tests from before the ids carry
 | --- | --- |
 | The test project | `TProg.StarWarsDan.Test`, a folder per project under test: `App/`, `Data/`, `Domain/`, `Ui/` |
 | Access to `internal` types | `InternalsVisibleToAttribute` in `App`, `Ui` and `Data.Swapi` |
-| Test doubles | Moq mocks for `ISwapiClient`, `IPersonProvider`, `IDialogService`, `IPersonListViewModel` |
+| Test doubles | NSubstitute doubles for `ISwapiClient`, `IPersonProvider`, `IDialogService`, `IPersonListViewModel` |
 | The WPF application of the view tests | `AssemblyWide` in the root namespace, an empty class derived from `TestApplicationSetUp` |
 | The windows of the view tests | `MainWindow` and `DialogWindow` of the framework around the view, as in the running application |
 

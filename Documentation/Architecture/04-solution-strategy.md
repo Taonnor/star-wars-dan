@@ -7,7 +7,7 @@
 | UI technology | WPF with MVVM on the base types of `tprog-framework` (`ViewModelBase`, `DialogViewModelBase`, `ShowModalDialogUiCommand`, `MainWindowContext`, `BootstrapperBase`) | The README states that the author's own framework was used. Alternatives: not recorded. |
 | Composition | MEF with `[Export]` and `[ImportingConstructor]` ([AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)) | It is the composition mechanism of the framework. |
 | Data source | The SWAPI over `HttpClient`, behind `IPersonProvider` ([AD-01](09-architecture-decisions.md#ad-01--data-access-sits-behind-ipersonprovider)) | The README names the exchange of the source as the architectural point. |
-| Tests | NUnit and Moq | As in the framework. |
+| Tests | NUnit and NSubstitute | As in the framework ([AD-16](09-architecture-decisions.md#ad-16--test-doubles-come-from-nsubstitute)). |
 | Packages | The framework packages from the `nuget/` folder ([AD-04](09-architecture-decisions.md#ad-04--the-framework-packages-come-from-the-nuget-folder-of-the-repository)) | A clone must restore without setup. |
 
 ## 4.2 Decomposition

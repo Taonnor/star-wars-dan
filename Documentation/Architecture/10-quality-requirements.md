@@ -45,7 +45,7 @@ Status: ✅ met and evidenced · ⚠️ implemented but unverified, or never exe
 
 | ID | Type | Scenario | Expected reaction | Status |
 | --- | --- | --- | --- | --- |
-| QS-T-01 | U | A view model is tested without a window | It runs with Moq doubles for its collaborators | ✅ the tests of `PersonListViewModel`, `MainScreenViewModel` and `EditPersonDialogViewModel` |
+| QS-T-01 | U | A view model is tested without a window | It runs with NSubstitute doubles for its collaborators | ✅ the tests of `PersonListViewModel`, `MainScreenViewModel` and `EditPersonDialogViewModel` |
 | QS-T-02 | U | The provider is tested without network | A double replaces `ISwapiClient` | ✅ the tests of `SwapiPersonProvider` |
 | QS-T-03 | U | The start-up sequence and the error paths are tested | — | ❌ `StarWarsDanBootstrapper` and `App` are not reached by any test (`R-11`) |
 
@@ -77,7 +77,7 @@ There is no scenario about response time or data size: nothing in the repository
 
 ## 10.3 Actual Test Coverage
 
-The suite is `TProg.StarWarsDan.Test` (NUnit, Moq), organised by project under test: `App/`, `Data/`,
+The suite is `TProg.StarWarsDan.Test` (NUnit, NSubstitute), organised by project under test: `App/`, `Data/`,
 `Domain/` and `Ui/`.
 
 | Area | Tested by | What is checked |
