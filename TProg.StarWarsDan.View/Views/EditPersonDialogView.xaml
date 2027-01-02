@@ -52,9 +52,9 @@
         </StackPanel>
 
         <StackPanel Grid.Column="1" Orientation="Vertical">
-            <TextBlock Height="24" Text="{Binding EditedPerson.Name}" />
+            <TextBlock Height="24" Text="{Binding PersonName}" />
             <TextBox Height="24" Text="{Binding PersonHeight}" />
-            <TextBlock Height="24" Text="{Binding EditedPerson.Mass}" />
+            <TextBlock Height="24" Text="{Binding PersonMass}" />
             <TextBox Height="24" Text="{Binding BirthYear}" />
             <ComboBox Height="24"
                       ItemTemplate="{StaticResource GenderTemplate}"

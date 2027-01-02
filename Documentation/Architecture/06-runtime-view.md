@@ -37,8 +37,9 @@ sequenceDiagram
   (`R-10`).
 * The window is shown **before** the data is loaded, so that it appears at once and fills later. The
   splash screen closes on `ContentRendered`, which is independent of the loading.
-* `PersonListViewModel` copies the list of the provider when `PersonsChanged` is raised and
-  recomputes the key figures; with an empty list it computes nothing, so the header keeps its initial
+* When `PersonsChanged` is raised, `PersonListViewModel` reads the persons of the provider once, creates a
+  `PersonComponent` for each and recomputes the key figures. Once matters: `SwapiPersonProvider` creates new `Person`
+  objects at every pass. In `Person` objects of a second pass an edit would not reach the key figures; with an empty list it computes nothing, so the header keeps its initial
   values.
 
 ## 6.2 Editing a Person

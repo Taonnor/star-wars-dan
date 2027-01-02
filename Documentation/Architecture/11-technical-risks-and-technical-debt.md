@@ -14,7 +14,7 @@ step. Each is a candidate for an issue of its own; one that has been repaired si
 
 ### R-01 ✅ A birth year that is not a number raised a `FormatException`
 
-**Location:** `TProg.StarWarsDan.Core/Api/Person.cs` — `BirthYearBeforeYavin`; `TProg.StarWarsDan.Mvvm/ViewModels/PersonListViewModel.cs` — `UpdatePersonCalculations`
+**Location:** `TProg.StarWarsDan.Core/Api/Person.cs` — `BirthYearBeforeYavin`; `TProg.StarWarsDan.Core/KeyFigures/PersonKeyFigures.cs` — `AverageBirthYearBeforeYavin`
 
 The average birth year was computed with `double.Parse` in the current culture. Text such as `abc` or `19 ABY`, or an
 empty field, raised a `FormatException` in the callback of the dialog; the `ErrorReporter` of the framework reports such an
@@ -32,6 +32,9 @@ average. The dialog deliberately does not reject the input: the birth year is fr
 `Enum.TryParse(person.gender, true, out gender)` discards its result. A value that is not `female` or
 `male` — such as `n/a`, `none`, `hermaphrodite` or a missing one — leaves the default, `Female` (value 0). The
 ratio counts the person as female, and the dialog shows "weiblich".
+
+A number such as `5` is accepted as well, although no gender has that value; such a person counts in neither number. If every
+person had such a value, `PersonKeyFigures.FemaleMaleRatio` would divide by 0. Derived from the code.
 
 **Remedy:** Check the result of `TryParse`; add an `Unknown` value or exclude such persons from the ratio.
 
@@ -84,12 +87,12 @@ The text box is bound to a `double?`. The code has no message for text that is n
 
 **Remedy:** Examine it on the running application and add a scenario or a validation.
 
-### R-11 🟠 Start-up, error paths and most of the dialog result are not tested
+### R-11 🟠 Start-up and error paths are not tested
 
-**Location:** the three test projects — nothing for `StarWarsDanBootstrapper` and `App`; `OnDialogResult` only for the birth year
+**Location:** the three test projects — nothing for `StarWarsDanBootstrapper` and `App`
 
 See [10.3](10-quality-requirements.md#103-actual-test-coverage). The paths that produce the messages and exit codes of the
-requirements have no test; of the one that applies an edit, only "OK" with a changed birth year is tested.
+requirements have no test.
 
 **Remedy:** The steps listed in 10.3.
 

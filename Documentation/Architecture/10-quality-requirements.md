@@ -83,20 +83,20 @@ The suite consists of three projects (NUnit, NSubstitute): `TProg.StarWarsDan.Mv
 | Area | Tested by | What is checked |
 | --- | --- | --- |
 | `Person` | `PersonTests` | Reading the birth year: with and without `BBY`, point and comma, texts that are no number |
+| `PersonKeyFigures` | `PersonKeyFiguresTests` | The average height; the average birth year with an unknown and with no known one; the reduced ratio, also with only one gender |
 | `SwapiPersonProvider` | `SwapiPersonProviderTests` | Conversion of one JSON person; height and mass with decimals and thousands, with German and English regional settings; missing and unreadable values count as 0; the constructor does not load; `LoadAsync` sets `Persons` and raises `PersonsChanged` once |
-| `PersonListViewModel` | `PersonListViewModelTests` | Property round trips; the average height, the average birth year with `BBY`, decimals, `unknown`, missing and unreadable values; "OK" with an unreadable birth year; the ratio `1:2`; `LoadAsync` goes through the provider |
-| `EditPersonDialogViewModel` | `EditPersonDialogViewModelTests` | The dialog title "Person bearbeiten"; change notification of the three properties; `EditedPerson` copies the values |
+| `PersonListViewModel` | `PersonListViewModelTests` | The persons come from the provider, in its order, and are read once; the average height, the average birth year with `BBY`, decimals, `unknown`, missing and unreadable values; "OK" with changed values, an empty height, an unreadable birth year and without a selection; "Abbrechen", also with the dialog opened again; the ratio `1:2`, also reduced; `LoadAsync` goes through the provider |
+| `EditPersonDialogViewModel` | `EditPersonDialogViewModelTests` | The dialog title "Person bearbeiten"; change notification; `EditedPerson` supplies the values |
+| `PersonComponent` | `PersonComponentTests` | Name and person come from the person given |
 | `MainScreenViewModel` | `MainScreenViewModelTests` | The injected view model is returned; `Dispose` and `LoadAsync` are forwarded |
-| `MainScreenView`, `PersonListView` | `MainScreenViewTests` | In the main window, with and without persons, the tab key stops only where the focus is visible |
-| `EditPersonDialogView` | `EditPersonDialogViewTests` | The gender has light letters on a dark ground, in the field and in the open list; the tab key stops only where the focus is visible |
+| `MainScreenView`, `PersonListView` | `MainScreenViewTests` | In the main window the list shows the names; with and without persons the tab key stops only where the focus is visible |
+| `EditPersonDialogView` | `EditPersonDialogViewTests` | The gender has light letters on a dark ground, in the field and in the open list; name and mass are shown; the tab key stops only where the focus is visible |
 
-**Not covered:** the bootstrapper and `App` (start-up order, every error path, exit codes); "OK" with a
-changed height or gender, and "Abbrechen" (`OnDialogResult`); the key figures of an empty list; genders other than `male`
+**Not covered:** the bootstrapper and `App` (start-up order, every error path, exit codes); the key figures of an empty list; genders other than `male`
 and `female`; following pages; everything else in the views, such as labels and layout, and the double click. No test is
 ignored, and there are no feature files bound to tests.
 
 **Recommended next steps, in order:**
 
-1. Test `OnDialogResult` with a changed height and gender, and for "Abbrechen".
-2. Test `ConvertIntoPersonList` with a gender the enum does not know (`R-02`).
-3. Decide whether the scenarios become executable ([Testing](../Testing/README.md)).
+1. Test `ConvertIntoPersonList` with a gender the enum does not know (`R-02`).
+2. Decide whether the scenarios become executable ([Testing](../Testing/README.md)).

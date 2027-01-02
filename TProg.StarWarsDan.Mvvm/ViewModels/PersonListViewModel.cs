@@ -8,6 +8,7 @@ using TProg.Framework.Mvvm.Api;
 using TProg.Framework.Mvvm.Api.Dialogs;
 using TProg.Framework.Mvvm.Commands;
 using TProg.StarWarsDan.Api;
+using TProg.StarWarsDan.Components;
 using TProg.StarWarsDan.KeyFigures;
 
 namespace TProg.StarWarsDan.ViewModels;
@@ -38,7 +39,7 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     /// <summary>
     /// The person selected in the list.
     /// </summary>
-    private Person? selectedPerson;
+    private IPersonComponent? selectedPerson;
 
     /// <summary>
     /// The average height of the persons.
@@ -58,7 +59,7 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     /// <summary>
     /// The persons shown in the list.
     /// </summary>
-    private List<Person> persons = [];
+    private IReadOnlyList<IPersonComponent> persons = [];
 
     /// <summary>
     /// The view model of the dialog that edits the selected person.
@@ -86,12 +87,12 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     public ShowModalDialogUiCommand ShowDialogCommand => new(this.editPersonDialogViewModel, this.OnDialogResult);
 
     /// <summary>
-    /// Gets or sets the list of persons.
+    /// Gets the list of persons.
     /// </summary>
-    public List<Person> Persons
+    public IReadOnlyList<IPersonComponent> Persons
     {
         get => this.persons;
-        set
+        private set
         {
             if (value != this.persons)
             {
@@ -106,7 +107,7 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     /// <summary>
     /// Gets or sets the selected person.
     /// </summary>
-    public Person? SelectedPerson
+    public IPersonComponent? SelectedPerson
     {
         get => this.selectedPerson;
         set
@@ -114,7 +115,7 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
             if (this.selectedPerson != value)
             {
                 this.selectedPerson = value;
-                this.editPersonDialogViewModel.EditedPerson = this.selectedPerson;
+                this.editPersonDialogViewModel.EditedPerson = this.selectedPerson?.Person;
 
                 this.OnPropertyChanged();
             }
@@ -205,9 +206,9 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
 
         if (dialogResult == DialogResult.Accepted)
         {
-            this.SelectedPerson.Height = this.editPersonDialogViewModel.PersonHeight ?? 0;
-            this.SelectedPerson.BirthYear = this.editPersonDialogViewModel.BirthYear ?? string.Empty;
-            this.SelectedPerson.Gender = this.editPersonDialogViewModel.Gender;
+            this.SelectedPerson.Person.Height = this.editPersonDialogViewModel.PersonHeight ?? 0;
+            this.SelectedPerson.Person.BirthYear = this.editPersonDialogViewModel.BirthYear ?? string.Empty;
+            this.SelectedPerson.Person.Gender = this.editPersonDialogViewModel.Gender;
 
             this.UpdatePersonCalculations();
         }
@@ -220,10 +221,12 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     {
         if (this.Persons.Count != 0)
         {
-            this.AveragePersonSizes = PersonKeyFigures.AverageHeight(this.Persons);
-            this.AveragePersonBirthYears = PersonKeyFigures.AverageBirthYearBeforeYavin(this.Persons) ?? 0;
+            List<Person> shownPersons = [.. this.Persons.Select(component => component.Person)];
 
-            (int female, int male) = PersonKeyFigures.FemaleMaleRatio(this.Persons);
+            this.AveragePersonSizes = PersonKeyFigures.AverageHeight(shownPersons);
+            this.AveragePersonBirthYears = PersonKeyFigures.AverageBirthYearBeforeYavin(shownPersons) ?? 0;
+
+            (int female, int male) = PersonKeyFigures.FemaleMaleRatio(shownPersons);
             this.MaleFemaleRatio = $"{female}:{male}";
         }
     }
@@ -231,5 +234,5 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     /// <summary>
     /// Handles the <see cref="IPersonProvider.PersonsChanged"/> event of the person provider: takes over its persons.
     /// </summary>
-    private void PersonProvider_PersonsChanged() => this.Persons = [.. this.personProvider.Persons];
+    private void PersonProvider_PersonsChanged() => this.Persons = [.. this.personProvider.Persons.Select(person => new PersonComponent(person))];
 }

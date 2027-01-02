@@ -461,20 +461,22 @@ public class PersonListViewModelTests
     }
 
     /// <summary>
-    /// Without a selected person the dialog shows no height and no birth year, and "OK" changes no person.
+    /// Without a selected person the dialog shows no name, no height, no mass and no birth year, and "OK" changes no
+    /// person.
     /// </summary>
     [Test]
+    [Category("BEA-11")]
     public void TestShowDialogCommandWithoutSelectedPerson()
     {
         // Arrange
-        Person person = new() { Name = "Luke", Height = 172, BirthYear = "19BBY", Gender = Gender.Male };
+        Person person = new() { Name = "Luke", Height = 172, Mass = 77, BirthYear = "19BBY", Gender = Gender.Male };
         this.ProvidePersons([person]);
         using PersonListViewModel testObject = this.CreatePersonListViewModel();
 
-        List<(double? Height, string? BirthYear)> shownValues = [];
+        List<(string? Name, double? Height, double? Mass, string? BirthYear)> shownValues = [];
         this.AnswerDialog(editDialog =>
         {
-            shownValues.Add((editDialog.PersonHeight, editDialog.BirthYear));
+            shownValues.Add((editDialog.PersonName, editDialog.PersonHeight, editDialog.PersonMass, editDialog.BirthYear));
             editDialog.PersonHeight = 180;
             editDialog.BirthYear = "41BBY";
             editDialog.Gender = Gender.Female;
@@ -486,7 +488,7 @@ public class PersonListViewModelTests
         this.RunWithDialogService(() => testObject.ShowDialogCommand.Execute(null));
 
         // Assert
-        Assert.That(shownValues, Is.EqualTo(new (double?, string?)[] { (null, null) }));
+        Assert.That(shownValues, Is.EqualTo(new (string?, double?, double?, string?)[] { (null, null, null, null) }));
         Assert.That(person.Height, Is.EqualTo(172));
         Assert.That(person.BirthYear, Is.EqualTo("19BBY"));
         Assert.That(person.Gender, Is.EqualTo(Gender.Male));
@@ -537,6 +539,45 @@ public class PersonListViewModelTests
 
         // Assert
         Assert.That(testObject.MaleFemaleRatio, Is.EqualTo("1:2"));
+    }
+
+    /// <summary>
+    /// Each report of the provider reads its persons once, so the list and the key figures hold the same persons,
+    /// also with a provider that delivers new objects on every enumeration.
+    /// </summary>
+    [Test]
+    public void TestPersonsAreReadOncePerChange()
+    {
+        // Arrange
+        int enumerations = 0;
+
+        IEnumerable<Person> CreatePersonsOnEachEnumeration()
+        {
+            enumerations++;
+
+            yield return new Person { Name = "Luke", Height = 172, BirthYear = "19BBY", Gender = Gender.Male };
+            yield return new Person { Name = "Leia", Height = 150, BirthYear = "19BBY", Gender = Gender.Female };
+        }
+
+        _ = this.mockPersonProvider!.Persons.Returns(CreatePersonsOnEachEnumeration());
+        using PersonListViewModel testObject = this.CreatePersonListViewModel();
+        enumerations = 0;
+        this.AnswerDialog(editDialog =>
+        {
+            editDialog.PersonHeight = 180;
+
+            return DialogResult.Accepted;
+        });
+
+        // Act
+        this.mockPersonProvider.PersonsChanged += Raise.Event<Action>();
+        testObject.SelectedPerson = testObject.Persons[0];
+        this.RunWithDialogService(() => testObject.ShowDialogCommand.Execute(null));
+
+        // Assert
+        Assert.That(enumerations, Is.EqualTo(1));
+        Assert.That(testObject.Persons[0].Person.Height, Is.EqualTo(180));
+        Assert.That(testObject.AveragePersonSizes, Is.EqualTo(165));
     }
 
     /// <summary>

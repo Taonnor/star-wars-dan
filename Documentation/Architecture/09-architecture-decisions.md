@@ -426,3 +426,32 @@ project of its own, because the source is meant to be exchangeable
 framework asks for. Moving `Data.Swapi` into `Core` — rejected: the seam the README names would be gone. One test project
 without WPF for `Mvvm` and `Data.Swapi` together — rejected: exchanging the source would then touch the tests of the view
 models.
+
+---
+
+## AD-18 — The views bind to view models and components, never to a `Person`
+
+**Status:** in effect since 2027-01-02 (decision of the maintainer, [#40](https://github.com/Taonnor/star-wars-dan/issues/40)) · **Affects:** `Mvvm`, `View`, `Core` · **Follows from:** [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
+
+**Context.** The list and the edit dialog read properties of `Person` through a binding path. `Person` is a plain class
+without `INotifyPropertyChanged`, and WPF keeps such a source alive through the binding. `PersonListViewModel` also
+calculated the key figures itself, although a view model should only translate.
+
+**Decision.** What a view reads through a path derives from `ViewModelBase`. The list shows a `PersonComponent` per person,
+behind `IPersonComponent`; the edit dialog gets name and mass from its own view model. `Person` stays a plain class in
+`Core`. `PersonKeyFigures` in `Core` calculates the key figures.
+
+**Consequences.**
+
+* `Core` still knows neither WPF nor the framework.
+* There is exactly one component per person for as long as the list lives. "OK" writes into the same `Person` as before,
+  and abandoned input still appears again (`R-04`).
+* The component holds no resource and subscribes to nothing, so nobody has to dispose it.
+* A wrong path in the XAML stays silent at build time. The view tests check the names in the list and name and mass in the
+  dialog.
+* A property the list is to show in future has to be added to `IPersonComponent`.
+
+**Alternatives considered.** A component for the dialog as well — rejected: it would repeat what the view model of the
+dialog already offers. `Person` with `INotifyPropertyChanged` of its own — rejected: `ViewModelBase` supplies it once, and
+`Core` must not know `TProg.Framework.Mvvm`. Plain names in the list — rejected: with equal names the selection would be
+ambiguous.

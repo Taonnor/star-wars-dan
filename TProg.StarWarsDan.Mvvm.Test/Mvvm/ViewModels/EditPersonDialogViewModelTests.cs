@@ -127,6 +127,53 @@ public class EditPersonDialogViewModelTests
     }
 
     /// <summary>
+    /// The dialog shows name and mass of the person to be edited.
+    /// </summary>
+    [Test]
+    public void TestEditedPersonProvidesNameAndMass()
+    {
+        // Arrange
+        EditPersonDialogViewModel testObject = CreateEditPersonDialogViewModel();
+        Person person = new() { Name = "Leia Organa", Mass = 49, BirthYear = "19BBY" };
+
+        // Act
+        testObject.EditedPerson = person;
+
+        // Assert
+        Assert.That(testObject.PersonName, Is.EqualTo("Leia Organa"));
+        Assert.That(testObject.PersonMass, Is.EqualTo(49));
+    }
+
+    /// <summary>
+    /// A new person to be edited, also none, reports name and mass to the view.
+    /// </summary>
+    [Test]
+    public void TestEditedPersonRaisesPropertyChangedForNameAndMass()
+    {
+        // Arrange
+        EditPersonDialogViewModel testObject = CreateEditPersonDialogViewModel();
+        List<string?> reportedProperties = [];
+        testObject.PropertyChanged += (sender, args) =>
+        {
+            if (args.PropertyName is nameof(testObject.PersonName) or nameof(testObject.PersonMass))
+            {
+                reportedProperties.Add(args.PropertyName);
+            }
+        };
+
+        // Act
+        testObject.EditedPerson = new Person { Name = "Leia Organa", Mass = 49, BirthYear = "19BBY" };
+        testObject.EditedPerson = null;
+
+        // Assert
+        Assert.That(
+            reportedProperties,
+            Is.EqualTo(new[] { nameof(testObject.PersonName), nameof(testObject.PersonMass), nameof(testObject.PersonName), nameof(testObject.PersonMass) }));
+        Assert.That(testObject.PersonName, Is.Null);
+        Assert.That(testObject.PersonMass, Is.Null);
+    }
+
+    /// <summary>
     /// Creates the object under test.
     /// </summary>
     /// <returns>A new <see cref="EditPersonDialogViewModel"/>.</returns>
