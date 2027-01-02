@@ -14,7 +14,7 @@ step. Each is a candidate for an issue of its own; one that has been repaired si
 
 ### R-01 ✅ A birth year that is not a number raised a `FormatException`
 
-**Location:** `TProg.StarWarsDan.Core/Api/Person.cs` — `BirthYearBeforeYavin`; `TProg.StarWarsDan.Mvvm/ViewModels/PersonListViewModel.cs` — `UpdatePersonCalculations`
+**Location:** `TProg.StarWarsDan.Core/Api/Person.cs` — `BirthYearBeforeYavin`; `TProg.StarWarsDan.Core/KeyFigures/PersonKeyFigures.cs` — `AverageBirthYearBeforeYavin`
 
 The average birth year was computed with `double.Parse` in the current culture. Text such as `abc` or `19 ABY`, or an
 empty field, raised a `FormatException` in the callback of the dialog; the `ErrorReporter` of the framework reports such an
@@ -33,7 +33,11 @@ average. The dialog deliberately does not reject the input: the birth year is fr
 `male` — such as `n/a`, `none`, `hermaphrodite` or a missing one — leaves the default, `Female` (value 0). The
 ratio counts the person as female, and the dialog shows "weiblich".
 
-**Remedy:** Check the result of `TryParse`; add an `Unknown` value or exclude such persons from the ratio.
+A number such as `5` is accepted as well, although no gender has that value; such a person counts in neither number. If every
+person had such a value, `PersonKeyFigures.FemaleMaleRatio` would divide by 0. Derived from the code.
+
+**Remedy:** Check the result of `TryParse` and `Enum.IsDefined`; add an `Unknown` value or exclude such persons from the ratio,
+and handle a ratio in which no person counts.
 
 ### R-03 🟠 Only the first page of `people/` is read
 
@@ -84,14 +88,15 @@ The text box is bound to a `double?`. The code has no message for text that is n
 
 **Remedy:** Examine it on the running application and add a scenario or a validation.
 
-### R-11 🟠 Start-up, error paths and most of the dialog result are not tested
+### R-11 🟠 Start-up and error paths are not tested
 
-**Location:** the three test projects — nothing for `StarWarsDanBootstrapper` and `App`; `OnDialogResult` only for the birth year
+**Location:** the three test projects — nothing for `StarWarsDanBootstrapper` and `App`
 
 See [10.3](10-quality-requirements.md#103-actual-test-coverage). The paths that produce the messages and exit codes of the
-requirements have no test; of the one that applies an edit, only "OK" with a changed birth year is tested.
+requirements have no test.
 
-**Remedy:** The steps listed in 10.3.
+**Remedy:** Make the services the bootstrapper requests replaceable and test `OnStarted` and `ShowErrorAndShutDownAsync`: the
+start-up order, and the message and exit code of each error path.
 
 ### R-12 🟡 A double click anywhere in the list opens the dialog
 
@@ -165,14 +170,18 @@ untrue without a test turning red. See the [test concept](../Testing/README.md).
 
 **Remedy:** A project of its own, as a separate undertaking.
 
-### R-17 🟡 A test of the tab key failed once for an unknown reason
+### R-17 🟡 The tests of the tab key failed twice for an unknown reason
 
-**Location:** `TProg.StarWarsDan.Test/View/Views/EditPersonDialogViewTests.cs` — the test of the tab key
+**Location:** `TProg.StarWarsDan.Test/View/Views/EditPersonDialogViewTests.cs` and `MainScreenViewTests.cs` — the tests of the tab key
 
 On 2027-01-01 the test failed once with "The keyboard focus got lost on the tour with the tab key. Stops so far:
 System.Windows.Controls.Button"; the 20 runs after that were green
 ([#52](https://github.com/Taonnor/star-wars-dan/issues/52)). The cause is open. Supposed, not proven: the window of
 another program came to the front during the tour and took the keyboard focus.
+
+On 2027-01-02 the test of the main screen failed once: the tour stopped at both entries of the list instead of one. Right after
+the run an error window of another program was in front. Eight repetitions were green, and so were eight of the state before
+the list was bound to `PersonComponent`. This cause is open as well.
 
 **Remedy:** When it happens again, record the message and the active window before repeating the run. In the nightly run a
 red test opens an issue by itself.

@@ -58,9 +58,22 @@ internal sealed class EditPersonDialogViewModel : DialogViewModelBase
                     this.BirthYear = this.editedPerson.BirthYear;
                     this.Gender = this.editedPerson.Gender;
                 }
+
+                this.OnPropertyChanged(nameof(this.PersonName));
+                this.OnPropertyChanged(nameof(this.PersonMass));
             }
         }
     }
+
+    /// <summary>
+    /// Gets the name of the person, or <c>null</c> without a person.
+    /// </summary>
+    public string? PersonName => this.EditedPerson?.Name;
+
+    /// <summary>
+    /// Gets the mass of the person, or <c>null</c> without a person.
+    /// </summary>
+    public double? PersonMass => this.EditedPerson?.Mass;
 
     /// <summary>
     /// Gets or sets the height of the person.

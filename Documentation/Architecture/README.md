@@ -50,8 +50,8 @@ at start.
 graph TB
     app["App<br/>composition root"]
     view["View<br/>views"]
-    mvvm["Mvvm<br/>view models"]
-    core["Core<br/>IPersonProvider, Person, Gender"]
+    mvvm["Mvvm<br/>view models, component"]
+    core["Core<br/>IPersonProvider, Person, Gender, key figures"]
     swapi["Data.Swapi<br/>SWAPI connection"]
     ext["SWAPI"]
 

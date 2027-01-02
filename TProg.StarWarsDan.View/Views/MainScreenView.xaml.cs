@@ -9,6 +9,7 @@ namespace TProg.StarWarsDan.Views;
 /// <summary>
 /// The main screen, which shows the person list.
 /// </summary>
+/// <seealso cref="UserControl" />
 public partial class MainScreenView : UserControl
 {
     /// <summary>

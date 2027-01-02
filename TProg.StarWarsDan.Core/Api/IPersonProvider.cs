@@ -7,6 +7,7 @@ namespace TProg.StarWarsDan.Api;
 /// <summary>
 /// Provides an interface for accessing and managing Person objects.
 /// </summary>
+/// <seealso cref="IDisposable" />
 public interface IPersonProvider : IDisposable
 {
     /// <summary>

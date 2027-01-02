@@ -9,6 +9,7 @@ namespace TProg.StarWarsDan.Views;
 /// <summary>
 /// The dialog content for editing a person.
 /// </summary>
+/// <seealso cref="UserControl" />
 public partial class EditPersonDialogView : UserControl
 {
     /// <summary>

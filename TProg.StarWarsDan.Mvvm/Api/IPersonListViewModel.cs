@@ -9,6 +9,7 @@ namespace TProg.StarWarsDan.Api;
 /// <summary>
 /// Interface for the person list ViewModel.
 /// </summary>
+/// <seealso cref="IViewModelBase" />
 public interface IPersonListViewModel : IViewModelBase
 {
     /// <summary>

@@ -1,5 +1,5 @@
 ﻿// <copyright file="ISwapiClient.cs" company="TProg">
-//       2026 Licensed under the MIT License.
+//       2027 Licensed under the MIT License.
 // </copyright>
 
 namespace TProg.StarWarsDan.Data.Swapi.Api;
@@ -7,7 +7,8 @@ namespace TProg.StarWarsDan.Data.Swapi.Api;
 /// <summary>
 /// Interface for accessing the Star Wars API.
 /// </summary>
-public interface ISwapiClient : IDisposable
+/// <seealso cref="IDisposable" />
+internal interface ISwapiClient : IDisposable
 {
     /// <summary>
     /// Sends a GET request to the specified endpoint.

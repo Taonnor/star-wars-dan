@@ -94,9 +94,9 @@ und werden nicht als Ziel ausgegeben. Wo ein Verhalten nur aus dem Code abgeleit
 laufenden Fenster geprüft ist, sagt das ein Kommentar im Szenario.
 
 **Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an die Testprojekte gebunden;
-ein Test, der ein ganzes Szenario prüft, nennt nur dessen Kennung. Die vorhandenen Tests prüfen einzelne
-ViewModels, das Lesen des Geburtsjahrs, den Datenzugriff und an den Ansichten den sichtbaren Tastaturfokus
-und die Lesbarkeit des Geschlechts und folgen nur wenigen der hier
-beschriebenen Abläufe. Welche Teile von Tests berührt werden und wo die Lücken liegen, steht in
+ein Test, der ein ganzes Szenario prüft, nennt nur dessen Kennung. Die vorhandenen Tests prüfen die
+ViewModels, die Kennzahlen, das Lesen des Geburtsjahrs, den Datenzugriff und an den Ansichten den sichtbaren
+Tastaturfokus, die Lesbarkeit des Geschlechts und einzelne angezeigte Angaben. Dem Bearbeiten einer Person folgen sie
+weitgehend, dem Starten und Beenden kaum. Welche Teile von Tests berührt werden und wo die Lücken liegen, steht in
 [Architekturkapitel 10](../Architecture/10-quality-requirements.md) und im
 [Testkonzept](../Testing/README.md).

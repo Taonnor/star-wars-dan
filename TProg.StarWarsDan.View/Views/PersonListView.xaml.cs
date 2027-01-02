@@ -9,6 +9,7 @@ namespace TProg.StarWarsDan.Views;
 /// <summary>
 /// The list of persons together with their key figures.
 /// </summary>
+/// <seealso cref="UserControl" />
 public partial class PersonListView : UserControl
 {
     /// <summary>

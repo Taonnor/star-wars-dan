@@ -8,8 +8,8 @@ graph TB
         boot["StarWarsDanBootstrapper"]
     end
     view["View<br/>the three views"]
-    mvvm["Mvvm<br/>the three view models"]
-    core["Core<br/>IPersonProvider, Person, Gender"]
+    mvvm["Mvvm<br/>the three view models, PersonComponent"]
+    core["Core<br/>IPersonProvider, Person, Gender, PersonKeyFigures"]
     swapi["Data.Swapi<br/>SwapiPersonProvider, SwapiClient"]
     vtest["Test"]
     mtest["Mvvm.Test"]
@@ -33,9 +33,9 @@ graph TB
 | --- | --- | --- |
 | `TProg.StarWarsDan.App` | Start point and composition root: `App` and `StarWarsDanBootstrapper` | Bootstrapper `internal` |
 | `TProg.StarWarsDan.View` | The views of the main screen, the person list and the edit dialog | public |
-| `TProg.StarWarsDan.Mvvm` | The view models of these three views | `IPersonListViewModel` is public (`Api/`), the view models are `internal` |
-| `TProg.StarWarsDan.Core` | `IPersonProvider` (the persons, a `PersonsChanged` event and `LoadAsync`), `Person` and `Gender` | public (`Api/`) |
-| `TProg.StarWarsDan.Data.Swapi` | The SWAPI connection: `SwapiPersonProvider`, `SwapiClient`, the JSON types | `ISwapiClient` is public (`Api/`), the rest `internal` |
+| `TProg.StarWarsDan.Mvvm` | The view models of these three views and the component for an entry of the list | `IPersonListViewModel` is public (`Api/`), everything else is `internal` |
+| `TProg.StarWarsDan.Core` | `IPersonProvider` (the persons, a `PersonsChanged` event and `LoadAsync`), `Person` and `Gender`; the calculation of the key figures | public: the contract in `Api/`, `PersonKeyFigures` in `KeyFigures/` |
+| `TProg.StarWarsDan.Data.Swapi` | The SWAPI connection: `SwapiPersonProvider`, `SwapiClient`, the JSON types | `internal` |
 | `TProg.StarWarsDan.Mvvm.Test` | NUnit tests of `Mvvm` and `Core`, without WPF | `IsTestProject` is set explicitly |
 | `TProg.StarWarsDan.Data.Swapi.Test` | NUnit tests of the SWAPI connection, without WPF | `IsTestProject` is set explicitly |
 | `TProg.StarWarsDan.Test` | NUnit tests of the views; `TProg.Framework.Testing` provides the WPF application for them | `IsTestProject` is set explicitly |
@@ -58,8 +58,9 @@ knows the SWAPI is in `Data.Swapi`, everything the user interface needs of data 
 | Type | Role |
 | --- | --- |
 | `MainScreenViewModel` | Entry point of the MEF chain; holds the `IPersonListViewModel` and forwards `LoadAsync`. |
-| `PersonListViewModel` | Exported as `IPersonListViewModel`. Holds the copied person list, the selection and the three key figures; opens the edit dialog through a `ShowModalDialogUiCommand`; applies the result. |
-| `EditPersonDialogViewModel` | Derives from `DialogViewModelBase` with the title "Person bearbeiten"; holds height, birth year and gender of the person being edited. |
+| `PersonListViewModel` | Exported as `IPersonListViewModel`. Holds a component per person, the selection and the three key figures, which `PersonKeyFigures` calculates; opens the edit dialog through a `ShowModalDialogUiCommand`; applies the result. |
+| `EditPersonDialogViewModel` | Derives from `DialogViewModelBase` with the title "Person bearbeiten"; holds height, birth year and gender of the person being edited and shows its name and mass. |
+| `PersonComponent` / `IPersonComponent` | An entry of the list: the name for the view, the `Person` behind it for the view model ([AD-18](09-architecture-decisions.md#ad-18--the-views-bind-to-view-models-and-components-never-to-a-person)). |
 | `MainScreenView` | Shows the person list view model through a `ContentControl`; sets a minimum size. |
 | `PersonListView` | List and header with the key figures; the list takes its look from the framework ([AD-15](09-architecture-decisions.md#ad-15--the-list-takes-its-look-from-the-framework)); the double click reaches the command through behaviors. |
 | `EditPersonDialogView` | The dialog content; shows the gender as "weiblich" / "männlich". |
@@ -69,6 +70,7 @@ knows the SWAPI is in `Data.Swapi`, everything the user interface needs of data 
 | Type | Role |
 | --- | --- |
 | `Person` | Name, height, mass, birth year (text) and gender; `BirthYearBeforeYavin` reads the text as a number, or `null`. Name is `init` only; the other stored values are mutable, and the edit dialog writes into these objects. |
+| `PersonKeyFigures` | Calculates the average height, the average birth year and the ratio of female to male persons for the list. |
 | `Gender` | `Female` (value 0) and `Male`. Nothing else exists, which is why an unknown value becomes `Female` (`R-02`). |
 | `IPersonProvider` | The seam of [AD-01](09-architecture-decisions.md#ad-01--data-access-sits-behind-ipersonprovider). |
 | `SwapiPersonProvider` | Exported as `IPersonProvider`. Loads `people/`, converts the JSON types into `Person`; `Persons` raises `PersonsChanged` when it changes. |

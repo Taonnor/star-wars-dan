@@ -63,6 +63,25 @@ public class EditPersonDialogViewTests
     }
 
     /// <summary>
+    /// The dialog shows the name and the mass of the person.
+    /// </summary>
+    [Test]
+    public void TestNameAndMassAreShown()
+    {
+        // Arrange
+        DialogWindow testObject = this.CreateDialogWindow();
+
+        // Act
+        TestApplication.WaitForIdle();
+
+        // Assert
+        string[] shownTexts = TestApplication.Invoke(() => VisualTree.FindDescendants<TextBlock>(testObject)
+            .Select(text => text.Text)
+            .ToArray());
+        Assert.That(shownTexts, Does.Contain("Luke Skywalker").And.Contain("77"));
+    }
+
+    /// <summary>
     /// The gender stands in light letters on a dark ground, in the field and in each entry of the open list.
     /// </summary>
     [Test]
@@ -124,7 +143,7 @@ public class EditPersonDialogViewTests
     {
         this.viewModel = new EditPersonDialogViewModel
         {
-            EditedPerson = new Person { Name = "Luke Skywalker", BirthYear = "19BBY", Height = 172, Gender = Gender.Male }
+            EditedPerson = new Person { Name = "Luke Skywalker", BirthYear = "19BBY", Height = 172, Mass = 77, Gender = Gender.Male }
         };
         this.window = new DialogWindow { DataContext = new DialogContext(this.viewModel) };
         this.window.Show();

@@ -11,6 +11,7 @@ namespace TProg.StarWarsDan;
 /// <summary>
 /// The WPF application: starts the bootstrapper on start-up and stops it on exit.
 /// </summary>
+/// <seealso cref="Application" />
 public partial class App : Application
 {
     /// <summary>

@@ -30,7 +30,7 @@ App  ->  View  ->  Mvvm  ->  Core
   build: `App` and `Data.Swapi.Test` reference `Data.Swapi` directly (`R-13`).
 * **Testability.** Injected collaborators are interfaces, implementations are `internal sealed`, and the
   projects `Mvvm` and `Data.Swapi` give `InternalsVisibleToAttribute` to their test projects, `Mvvm` also to `App` and
-  to the tests of the views. Mocks replace
+  to the tests of the views, `Data.Swapi` also to the proxies of NSubstitute. Mocks replace
   `ISwapiClient`, `IPersonProvider`, `IDialogService` and `IPersonListViewModel`.
 * **Early detection of errors.** Warnings fail the build, the analyzers run everywhere, the CI refuses
   an empty test run and checks whitespace, a weekly job reports vulnerable packages, and a missing MEF
