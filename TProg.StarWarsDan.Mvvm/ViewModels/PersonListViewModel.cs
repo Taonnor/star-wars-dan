@@ -1,5 +1,5 @@
 ﻿// <copyright file="PersonListViewModel.cs" company="TProg">
-//       2026 Licensed under the MIT License.
+//       2027 Licensed under the MIT License.
 // </copyright>
 
 using System.ComponentModel.Composition;
@@ -154,7 +154,7 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     }
 
     /// <summary>
-    /// Gets the ratio of male to female persons.
+    /// Gets the ratio of female to male persons.
     /// </summary>
     public string? MaleFemaleRatio
     {

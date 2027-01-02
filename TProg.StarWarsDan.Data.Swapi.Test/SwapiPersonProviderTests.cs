@@ -90,7 +90,7 @@ public class SwapiPersonProviderTests
     [Test]
     [SetCulture("de-DE")]
     [Category("LIS-16")]
-    public Task TestGetAllPersonsReadsNumbersWithGermanSettings() => this.CheckHeightAndMassAsync("172.5", "1,358", 172.5, 1358);
+    public async Task TestGetAllPersonsReadsNumbersWithGermanSettings() => await this.CheckHeightAndMassAsync("172.5", "1,358", 172.5, 1358);
 
     /// <summary>
     /// Height and mass are read as the API writes them, with English regional settings.
@@ -99,7 +99,7 @@ public class SwapiPersonProviderTests
     [Test]
     [SetCulture("en-US")]
     [Category("LIS-16")]
-    public Task TestGetAllPersonsReadsNumbersWithEnglishSettings() => this.CheckHeightAndMassAsync("172.5", "1,358", 172.5, 1358);
+    public async Task TestGetAllPersonsReadsNumbersWithEnglishSettings() => await this.CheckHeightAndMassAsync("172.5", "1,358", 172.5, 1358);
 
     /// <summary>
     /// A height or mass that is missing or no finite number counts as 0. With German settings, because the symbol for
@@ -112,7 +112,7 @@ public class SwapiPersonProviderTests
     [TestCase("Infinity")]
     [TestCase(null)]
     [SetCulture("de-DE")]
-    public Task TestGetAllPersonsReadsNoNumberAsZero(string? text) => this.CheckHeightAndMassAsync(text, text, 0, 0);
+    public async Task TestGetAllPersonsReadsNoNumberAsZero(string? text) => await this.CheckHeightAndMassAsync(text, text, 0, 0);
 
     /// <summary>
     /// Creating the provider loads nothing yet.
