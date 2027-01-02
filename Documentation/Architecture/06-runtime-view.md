@@ -39,8 +39,8 @@ sequenceDiagram
   splash screen closes on `ContentRendered`, which is independent of the loading.
 * When `PersonsChanged` is raised, `PersonListViewModel` reads the persons of the provider once, creates a
   `PersonComponent` for each and recomputes the key figures. Once matters: `SwapiPersonProvider` creates new `Person`
-  objects at every pass. In `Person` objects of a second pass an edit would not reach the key figures; with an empty list it computes nothing, so the header keeps its initial
-  values.
+  objects at every pass. In `Person` objects of a second pass an edit would not reach the key figures.
+  With an empty list `PersonListViewModel` computes nothing, so the header keeps its initial values.
 
 ## 6.2 Editing a Person
 

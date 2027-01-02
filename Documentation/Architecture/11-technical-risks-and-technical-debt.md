@@ -36,7 +36,8 @@ ratio counts the person as female, and the dialog shows "weiblich".
 A number such as `5` is accepted as well, although no gender has that value; such a person counts in neither number. If every
 person had such a value, `PersonKeyFigures.FemaleMaleRatio` would divide by 0. Derived from the code.
 
-**Remedy:** Check the result of `TryParse`; add an `Unknown` value or exclude such persons from the ratio.
+**Remedy:** Check the result of `TryParse` and `Enum.IsDefined`; add an `Unknown` value or exclude such persons from the ratio,
+and handle a ratio in which no person counts.
 
 ### R-03 🟠 Only the first page of `people/` is read
 
@@ -94,7 +95,8 @@ The text box is bound to a `double?`. The code has no message for text that is n
 See [10.3](10-quality-requirements.md#103-actual-test-coverage). The paths that produce the messages and exit codes of the
 requirements have no test.
 
-**Remedy:** The steps listed in 10.3.
+**Remedy:** Make the services the bootstrapper requests replaceable and test `OnStarted` and `ShowErrorAndShutDownAsync`: the
+start-up order, and the message and exit code of each error path.
 
 ### R-12 🟡 A double click anywhere in the list opens the dialog
 
