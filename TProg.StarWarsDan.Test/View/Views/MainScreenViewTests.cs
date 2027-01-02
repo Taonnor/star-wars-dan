@@ -87,6 +87,27 @@ public class MainScreenViewTests
     }
 
     /// <summary>
+    /// The list shows the name of each person, in the order of the provider.
+    /// </summary>
+    [Test]
+    public void TestListShowsTheNames()
+    {
+        // Arrange
+        string[] names = ["Luke Skywalker", "Darth Vader", "Leia Organa"];
+        MainWindow testObject = this.CreateMainWindow(names);
+
+        // Act
+        TestApplication.WaitForIdle();
+
+        // Assert
+        string[] shownNames = TestApplication.Invoke(() => VisualTree.FindDescendants<ListBoxItem>(testObject)
+            .SelectMany(VisualTree.FindDescendants<TextBlock>)
+            .Select(text => text.Text)
+            .ToArray());
+        Assert.That(shownNames, Is.EqualTo(names));
+    }
+
+    /// <summary>
     /// Shows the main window with the main screen, as the bootstrapper does.
     /// </summary>
     /// <param name="names">The names of the persons in the list.</param>
