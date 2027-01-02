@@ -8,6 +8,7 @@ using TProg.Framework.Mvvm.Api;
 using TProg.Framework.Mvvm.Api.Dialogs;
 using TProg.Framework.Mvvm.Commands;
 using TProg.StarWarsDan.Api;
+using TProg.StarWarsDan.KeyFigures;
 
 namespace TProg.StarWarsDan.ViewModels;
 
@@ -116,7 +117,6 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
                 this.editPersonDialogViewModel.EditedPerson = this.selectedPerson;
 
                 this.OnPropertyChanged();
-
             }
         }
     }
@@ -193,24 +193,6 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     }
 
     /// <summary>
-    /// Calculates the greatest common divisor of two numbers.
-    /// </summary>
-    /// <param name="a">The first number.</param>
-    /// <param name="b">The second number.</param>
-    /// <returns>The greatest common divisor; the other number if one of them is 0.</returns>
-    private static int GCD(int a, int b)
-    {
-        while (b != 0)
-        {
-            int temp = b;
-            b = a % b;
-            a = temp;
-        }
-
-        return a;
-    }
-
-    /// <summary>
     /// Writes the values of the dialog into the selected person if the user accepted them.
     /// </summary>
     /// <param name="dialogResult">How the user closed the dialog.</param>
@@ -238,27 +220,12 @@ internal sealed class PersonListViewModel : ViewModelBase, IPersonListViewModel
     {
         if (this.Persons.Count != 0)
         {
-            this.AveragePersonSizes = this.Persons.Average(p => p.Height);
-            this.AveragePersonBirthYears = this.Persons.Average(p => p.BirthYearBeforeYavin) ?? 0;
-            this.MaleFemaleRatio = this.CalculateMaleFemaleRatio();
+            this.AveragePersonSizes = PersonKeyFigures.AverageHeight(this.Persons);
+            this.AveragePersonBirthYears = PersonKeyFigures.AverageBirthYearBeforeYavin(this.Persons) ?? 0;
+
+            (int female, int male) = PersonKeyFigures.FemaleMaleRatio(this.Persons);
+            this.MaleFemaleRatio = $"{female}:{male}";
         }
-    }
-
-    /// <summary>
-    /// Calculates the ratio of female to male persons as a reduced fraction.
-    /// </summary>
-    /// <returns>The ratio, female first, such as <c>1:2</c>.</returns>
-    private string CalculateMaleFemaleRatio()
-    {
-        int maleCount = this.Persons.Count(p => p.Gender == Gender.Male);
-        int femaleCount = this.Persons.Count(p => p.Gender == Gender.Female);
-
-        int gcd = GCD(maleCount, femaleCount);
-
-        maleCount /= gcd;
-        femaleCount /= gcd;
-
-        return $"{femaleCount}:{maleCount}";
     }
 
     /// <summary>
