@@ -3,17 +3,18 @@
 // </copyright>
 
 using System.ComponentModel.Composition;
+using System.Globalization;
 using System.Text.Json;
 
-using TProg.StarWarsDan.Data.Api;
+using TProg.StarWarsDan.Api;
 using TProg.StarWarsDan.Data.Swapi.Api;
-using TProg.StarWarsDan.Domain;
 
 namespace TProg.StarWarsDan.Data.Swapi;
 
 /// <summary>
 /// Provides a provider for accessing Star Wars API person data.
 /// </summary>
+/// <seealso cref="IPersonProvider" />
 [Export(typeof(IPersonProvider))]
 internal sealed class SwapiPersonProvider : IPersonProvider
 {
@@ -47,14 +48,10 @@ internal sealed class SwapiPersonProvider : IPersonProvider
     /// <param name="swapiClient">The <see cref="ISwapiClient"/> to use for API calls.</param>
     internal SwapiPersonProvider(ISwapiClient swapiClient) => this.swApiConnection = swapiClient;
 
-    /// <summary>
-    /// Occurs when the collection of persons changes.
-    /// </summary>
+    /// <inheritdoc cref="IPersonProvider.PersonsChanged"/>
     public event Action? PersonsChanged;
 
-    /// <summary>
-    /// Gets the collection of persons.
-    /// </summary>
+    /// <inheritdoc cref="IPersonProvider.Persons"/>
     public IEnumerable<Person> Persons
     {
         get => this.persons;
@@ -76,9 +73,7 @@ internal sealed class SwapiPersonProvider : IPersonProvider
         this.Dispose(false);
     }
 
-    /// <summary>
-    /// Releases all resources used by the <see cref="SwapiPersonProvider"/> object.
-    /// </summary>
+    /// <inheritdoc cref="IDisposable.Dispose"/>
     public void Dispose()
     {
         // Do not change this code. Put cleanup code in the "Dispose(bool disposing)" method.
@@ -106,6 +101,22 @@ internal sealed class SwapiPersonProvider : IPersonProvider
     }
 
     /// <summary>
+    /// Reads a number as the Star Wars API writes it, regardless of the current culture: a point separates the decimals, a
+    /// comma the thousands.
+    /// </summary>
+    /// <param name="text">The text of the API.</param>
+    /// <returns>The number; 0 if the text is missing or no finite number.</returns>
+    private static double ReadNumber(string? text)
+    {
+        NumberStyles styles = NumberStyles.Float | NumberStyles.AllowThousands;
+
+        // "NaN" and "Infinity" parse successfully but are no height and no mass
+        return double.TryParse(text, styles, CultureInfo.InvariantCulture, out double number) && double.IsFinite(number)
+            ? number
+            : 0;
+    }
+
+    /// <summary>
     /// Converts the answer of the Star Wars API into persons.
     /// </summary>
     /// <param name="responseMessage">The answer, or <c>null</c> if there is none.</param>
@@ -119,15 +130,13 @@ internal sealed class SwapiPersonProvider : IPersonProvider
 
         foreach (JsonResponsePerson person in responseMessage.results)
         {
-            _ = double.TryParse(person.height, out double height);
-            _ = double.TryParse(person.mass, out double mass);
             _ = Enum.TryParse(person.gender, true, out Gender gender);
 
             yield return new Person
             {
                 Name = person.name ?? string.Empty,
-                Height = height,
-                Mass = mass,
+                Height = ReadNumber(person.height),
+                Mass = ReadNumber(person.mass),
                 BirthYear = person.birth_year ?? string.Empty,
                 Gender = gender,
             };

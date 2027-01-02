@@ -11,12 +11,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TProg.StarWarsDan.Data.Api\TProg.StarWarsDan.Data.Api.csproj" />
+    <ProjectReference Include="..\TProg.StarWarsDan.Core\TProg.StarWarsDan.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>TProg.StarWarsDan.Test</_Parameter1>
+      <_Parameter1>TProg.StarWarsDan.Data.Swapi.Test</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 

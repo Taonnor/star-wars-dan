@@ -12,26 +12,25 @@
 
 ## 4.2 Decomposition
 
-Five production projects and one test project, layered so that the compiler enforces the direction
-([AD-12](09-architecture-decisions.md#ad-12--projects-are-layered-by-direction-of-dependency)):
+Five production projects and three test projects, layered so that the compiler enforces the direction
+([AD-17](09-architecture-decisions.md#ad-17--the-application-consists-of-app-core-mvvm-and-view)):
 
 ```
-Domain  <-  Data.Api  <-  Data.Swapi
-  ^             ^
-  |             |
-  +----- Ui ----+
-   (App references Data.Api, Data.Swapi and Ui)
+App  ->  View  ->  Mvvm  ->  Core
+  |                            ^
+  +------->  Data.Swapi  ------+
 ```
 
-`App` is the composition root. `Ui` knows the data access only through `Data.Api`.
+`App` is the composition root. `View` and `Mvvm` know the data access only through `Core`.
 
 ## 4.3 How Each Quality Goal Is Reached
 
 * **Exchangeable data source.** `PersonListViewModel` receives an `IPersonProvider`; MEF supplies the
   implementation that is exported in the application folder. Met for the user interface, not for the
-  build: `App` and `Test` reference `Data.Swapi` directly (`R-13`).
+  build: `App` and `Data.Swapi.Test` reference `Data.Swapi` directly (`R-13`).
 * **Testability.** Injected collaborators are interfaces, implementations are `internal sealed`, and the
-  projects `App`, `Ui` and `Data.Swapi` give `InternalsVisibleToAttribute` to the test project. Mocks replace
+  projects `Mvvm` and `Data.Swapi` give `InternalsVisibleToAttribute` to their test projects, `Mvvm` also to `App` and
+  to the tests of the views. Mocks replace
   `ISwapiClient`, `IPersonProvider`, `IDialogService` and `IPersonListViewModel`.
 * **Early detection of errors.** Warnings fail the build, the analyzers run everywhere, the CI refuses
   an empty test run and checks whitespace, a weekly job reports vulnerable packages, and a missing MEF

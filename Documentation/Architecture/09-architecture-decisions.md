@@ -9,25 +9,25 @@ recorded" instead of invented.
 
 ## AD-01 — Data access sits behind `IPersonProvider`
 
-**Status:** in effect, with a limit (see Consequences) · **Affects:** `Data.Api`, `Data.Swapi`, `Ui`, `App`
+**Status:** in effect, with a limit (see Consequences) · **Affects:** `Core`, `Data.Swapi`, `Mvvm`, `View`, `App`
 
 **Context.** The README, section "Architekturhinweise", says that exchanging the API means exchanging
 the project `TProg.StarWarsDan.Data.Swapi`, for example against a database implementation. The
 original reasoning (the specification of the workshop task) is not in the repository.
 
-**Decision.** The user interface depends on `IPersonProvider` in `Data.Api` and on the `Person` of
-`Domain`, never on `Data.Swapi`. The SWAPI implementation is exported with MEF as `IPersonProvider`.
+**Decision.** The user interface depends on `IPersonProvider` and `Person` in
+`Core`, never on `Data.Swapi`. The SWAPI implementation is exported with MEF as `IPersonProvider`.
 
 **Consequences.**
 
-* `Ui` has no project reference to `Data.Swapi`; the compiler holds that line.
+* `View` and `Mvvm` have no project reference to `Data.Swapi`; the compiler holds that line.
 * The exchange is **not** limited to one project: `App.csproj` references `Data.Swapi` so that the
   assembly lands next to the executable ([AD-14](#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)),
-  and `Test.csproj` references it for `SwapiPersonProviderTests`. The README's sentence "only the
+  and `Data.Swapi.Test.csproj` references it for `SwapiPersonProviderTests`. The README's sentence "only the
   project must be exchanged" is therefore incomplete (`R-13`).
 * The interface carries `LoadAsync` and an event; `PersonsChanged` is `Action`, not an `EventHandler`.
 
-**Alternatives considered.** Not recorded. Reconstructed, not found in the repository: `Ui` referencing
+**Alternatives considered.** Not recorded. Reconstructed, not found in the repository: the user interface referencing
 `Data.Swapi` directly would tie the user interface to the source the README calls exchangeable.
 
 ---
@@ -97,7 +97,7 @@ repository's own reasoning for the first is not recorded beyond the `NuGet.confi
 
 ## AD-05 — A green CI run must mean that tests ran, and the whitespace is checked
 
-**Status:** in effect · **Affects:** `.github/workflows/dotnet-desktop.yml`, `Test.csproj`
+**Status:** in effect · **Affects:** `.github/workflows/dotnet-desktop.yml`, the `.csproj` files of the test projects
 
 **Context.** A test project that is not part of the solution never runs, and `dotnet test` then reports
 success. The workflow comment states that `TreatNoTestsAsError` does not catch this case, because no
@@ -106,7 +106,7 @@ test run happens at all.
 **Decision.** Three measures: a workflow step that fails if a project with `IsTestProject` is not in
 the solution (and if there is none); `RunConfiguration.TreatNoTestsAsError=true` on the test step,
 which catches a run that yields zero tests; and an explicit `<IsTestProject>true</IsTestProject>` in
-the test project. Whitespace is checked with `dotnet format whitespace --verify-no-changes`.
+every test project. Whitespace is checked with `dotnet format whitespace --verify-no-changes`.
 
 **Consequences.**
 
@@ -121,7 +121,7 @@ The framework uses the same measures.
 
 ## AD-06 — The behaviors package comes transitively through the framework
 
-**Status:** in effect · **Affects:** `Ui.csproj`
+**Status:** in effect · **Affects:** `View.csproj`
 
 **Context.** `PersonListView.xaml` uses `Microsoft.Xaml.Behaviors` directly. A direct package
 reference to it existed and made every raise of that package in the framework break the restore here
@@ -133,7 +133,7 @@ of the framework flows through.
 **Consequences.**
 
 * No second place to update; the version follows the framework.
-* The usual rule "declare what you use directly" is deliberately not followed. `Ui` depends on a
+* The usual rule "declare what you use directly" is deliberately not followed. `View` depends on a
   transitive package, so a framework that stopped bringing it would break the build.
 
 **Alternatives considered.** A direct reference, rejected for the coupling above. The commit also
@@ -160,7 +160,7 @@ through the `ErrorReporter` of the framework.
 * Error messages are literals in the bootstrapper. Whether all error dialogs should move to the dialog
   service's message function was left open in the issue; today the reporter and a `MessageBox` at
   shutdown are used.
-* Height and mass from the SWAPI are **not** read culture-neutrally (`R-05`); the birth year is.
+* Height, mass and birth year from the SWAPI are read independently of the regional settings; only their display is German.
 
 **Alternatives considered.** Resource files for localisation: not recorded.
 
@@ -233,7 +233,8 @@ including those without a reference to the framework. The `.editorconfig` is a b
 * Every violation of a `TPROG` rule or of a `:warning` rule of the `.editorconfig` fails the build.
 * A framework package raise that brings new rules can break this build until the code follows.
 * The `.editorconfig` is copied again when the template changes, never edited here. No check compares the two.
-* Options without a severity stay review-only.
+* `dotnet format whitespace` checks `charset` and the whitespace options even where they carry no severity. The other
+  options without a severity stay review-only.
 
 **Alternatives considered.** Scripts outside the build, replaced by this decision. An `.editorconfig` of its own —
 rejected: it had drifted without anyone noticing.
@@ -266,7 +267,7 @@ decision.
 
 ## AD-12 — Projects are layered by direction of dependency
 
-**Status:** in effect · **Affects:** the solution
+**Status:** superseded by [AD-17](#ad-17--the-application-consists-of-app-core-mvvm-and-view) · **Affects:** the solution
 
 **Context.** The README describes the separation of the data access; the layering beyond it is not
 described.
@@ -339,7 +340,9 @@ next to the executable.
   `OnStarted` and outside its `try`/`catch` (`R-10`).
 * A file with the prefix that cannot be read as an assembly ends the start the same way, with its path in the
   message.
-* It forces the direct reference of `App` to `Data.Swapi` ([AD-01](#ad-01--data-access-sits-behind-ipersonprovider)).
+* It forces the direct references of `App` to `Data.Swapi` ([AD-01](#ad-01--data-access-sits-behind-ipersonprovider))
+  and to `View`, although `App` uses no type of them.
+* An assembly of an older state that is still in the output folder is found as well and can end the start with an error.
 
 **Alternatives considered.** Not recorded. Reconstructed, not found in the repository: the constructor
 `MefContainer(assemblyPrefix)` of the framework takes a prefix of one's own; it would narrow the catalogue,
@@ -372,7 +375,7 @@ repeat what the framework offers, and an example application should show how to 
 
 ## AD-16 — Test doubles come from NSubstitute
 
-**Status:** in effect since 2027-01-01 (decision of the maintainer, [#39](https://github.com/Taonnor/star-wars-dan/issues/39)) · **Affects:** `TProg.StarWarsDan.Test` · **Follows from:** [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
+**Status:** in effect since 2027-01-01 (decision of the maintainer, [#39](https://github.com/Taonnor/star-wars-dan/issues/39)) · **Affects:** the test projects · **Follows from:** [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
 
 **Context.** The tests used Moq, as the framework once did. The framework has since moved to NSubstitute, so this example
 showed something else than the template it is built on.
@@ -388,3 +391,38 @@ showed something else than the template it is built on.
 
 **Alternatives considered.** Keeping Moq — rejected: an example repository should show what the template shows. Both side by
 side — rejected: two ways to write the same test.
+
+---
+
+## AD-17 — The application consists of App, Core, Mvvm and View
+
+**Status:** in effect since 2027-01-01 (decision of the maintainer, [#41](https://github.com/Taonnor/star-wars-dan/issues/41)); supersedes [AD-12](#ad-12--projects-are-layered-by-direction-of-dependency) · **Affects:** the solution · **Follows from:** [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
+
+**Context.** The view models were in `App` and `Ui`, next to their views and in projects that target Windows. The
+compiler did not keep a view model from using WPF; the analyzers reported only its threading types, and its tests needed
+Windows. The framework has since set one structure for every
+application (AD-62 of `tprog-framework`), and an example application should show it.
+
+**Decision.** `App` references `View`, `View` references `Mvvm`, `Mvvm` references `Core`; `Core` references nothing. `Core`
+takes over `Domain` and `Data.Api`, `Mvvm` the view models and `View` the views of `App` and `Ui`. `Data.Swapi` stays a
+project of its own, because the source is meant to be exchangeable
+([AD-01](#ad-01--data-access-sits-behind-ipersonprovider)); it references `Core`, and `App` references it. `App`, `Core`,
+`Mvvm` and `View` share the root namespace `TProg.StarWarsDan`. `Mvvm` and `Data.Swapi` each have a test project without WPF;
+`Test` holds the tests of the views.
+
+**Consequences.**
+
+* The compiler enforces the direction, and a view model cannot use WPF: `Core`, `Mvvm` and `Data.Swapi` are platform
+  neutral.
+* The root namespace is part of the contract. The framework assigns `N.ViewModels.XViewModel` to `N.Views.XView` by full
+  name; with a namespace per project it would find no view, and the application would not start.
+* `Person` and `Gender` are in `Core/Api/`, because `IPersonProvider` names them in its signature.
+* The view models stay `internal`. `Mvvm` opens them to `App`, which starts the chain with `MainScreenViewModel`, and to
+  the tests.
+* Whoever exchanges the source exchanges `Data.Swapi` and its test project and leaves the other tests alone.
+* The list of test packages is repeated in the project file of every test project.
+
+**Alternatives considered.** Leaving the structure as it was — rejected: the example would show something else than the
+framework asks for. Moving `Data.Swapi` into `Core` — rejected: the seam the README names would be gone. One test project
+without WPF for `Mvvm` and `Data.Swapi` together — rejected: exchanging the source would then touch the tests of the view
+models.

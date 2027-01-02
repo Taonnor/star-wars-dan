@@ -33,9 +33,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TProg.StarWarsDan.App\TProg.StarWarsDan.App.csproj" />
-    <ProjectReference Include="..\TProg.StarWarsDan.Data.Swapi\TProg.StarWarsDan.Data.Swapi.csproj" />
-    <ProjectReference Include="..\TProg.StarWarsDan.Ui\TProg.StarWarsDan.Ui.csproj" />
+    <ProjectReference Include="..\TProg.StarWarsDan.View\TProg.StarWarsDan.View.csproj" />
   </ItemGroup>
 
   <ItemGroup>

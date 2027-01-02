@@ -88,8 +88,14 @@ Funktionalität: Die Personenliste und ihre Kennzahlen ansehen
   Szenario: Eine fehlende oder nicht lesbare Größe zählt als 0
     Angenommen die Datenquelle liefert für eine Person die Größe "unknown"
     Dann geht ihre Größe als 0 in den Mittelwert ein
-    # Bekannte Einschränkung: Das Gewicht wird ebenso behandelt, und beide werden nach den Zahlenregeln des Rechners gelesen.
+    # Bekannte Einschränkung: Das Gewicht wird ebenso behandelt.
     # Siehe Architekturkapitel 11, R-05.
+
+  @LIS-16
+  Szenario: Größe und Gewicht gelten so, wie die Datenquelle sie schreibt
+    Angenommen die Datenquelle liefert für eine Person die Größe "172.5" und das Gewicht "1,358"
+    Dann gilt für die Person die Größe 172,5 und das Gewicht 1358
+    # Begründung: Die Datenquelle trennt Nachkommastellen mit Punkt und Tausender mit Komma; das gilt unabhängig von den Regionaleinstellungen des Rechners
 
   @LIS-15
   Szenario: Im Hauptfenster mit der Tabulatortaste nie auf einer unsichtbaren Stelle landen

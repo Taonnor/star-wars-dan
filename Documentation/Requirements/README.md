@@ -62,7 +62,7 @@ Einen Test, der die Kennungen gegen die Tabelle prüft, gibt es hier nicht.
 | Kürzel | Datei | Höchste vergebene Nummer |
 | --- | --- | --- |
 | `STA` | [`EndUser/start-und-laden.feature`](EndUser/start-und-laden.feature) | 5 |
-| `LIS` | [`EndUser/personenliste-und-kennzahlen.feature`](EndUser/personenliste-und-kennzahlen.feature) | 15 |
+| `LIS` | [`EndUser/personenliste-und-kennzahlen.feature`](EndUser/personenliste-und-kennzahlen.feature) | 16 |
 | `BEA` | [`EndUser/person-bearbeiten.feature`](EndUser/person-bearbeiten.feature) | 14 |
 | `FEH` | [`EndUser/fehler-und-beenden.feature`](EndUser/fehler-und-beenden.feature) | 6 |
 
@@ -93,7 +93,7 @@ das Gewollte ist. Solche Stellen tragen `@wie-implementiert`, oft zusammen mit `
 und werden nicht als Ziel ausgegeben. Wo ein Verhalten nur aus dem Code abgeleitet und nicht am
 laufenden Fenster geprüft ist, sagt das ein Kommentar im Szenario.
 
-**Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an das Testprojekt gebunden;
+**Die Szenarien werden nicht ausgeführt.** Die Feature-Files sind nicht an die Testprojekte gebunden;
 ein Test, der ein ganzes Szenario prüft, nennt nur dessen Kennung. Die vorhandenen Tests prüfen einzelne
 ViewModels, das Lesen des Geburtsjahrs, den Datenzugriff und an den Ansichten den sichtbaren Tastaturfokus
 und die Lesbarkeit des Geschlechts und folgen nur wenigen der hier

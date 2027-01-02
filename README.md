@@ -27,11 +27,13 @@ Die Anwendung baut auf
 | Projekt | Inhalt |
 | --- | --- |
 | `TProg.StarWarsDan.App` | Startpunkt und Composition Root |
-| `TProg.StarWarsDan.Ui` | Ansichten und ViewModels |
-| `TProg.StarWarsDan.Domain` | Domänenmodelle |
-| `TProg.StarWarsDan.Data.Api` | Abstraktion des Datenzugriffs — die Naht, an der die Quelle getauscht wird |
+| `TProg.StarWarsDan.View` | Ansichten |
+| `TProg.StarWarsDan.Mvvm` | ViewModels |
+| `TProg.StarWarsDan.Core` | Domänenmodelle und die Abstraktion des Datenzugriffs — die Naht, an der die Quelle getauscht wird |
 | `TProg.StarWarsDan.Data.Swapi` | Konkrete Anbindung an die SWAPI |
-| `TProg.StarWarsDan.Test` | Tests zu Domäne, ViewModels, Ansichten und Datenzugriff |
+| `TProg.StarWarsDan.Mvvm.Test` | Tests zu ViewModels und Domänenmodellen |
+| `TProg.StarWarsDan.Data.Swapi.Test` | Tests zur Anbindung an die SWAPI |
+| `TProg.StarWarsDan.Test` | Tests zu den Ansichten |
 
 ## Bauen und Testen
 

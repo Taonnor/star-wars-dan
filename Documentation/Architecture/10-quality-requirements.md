@@ -38,8 +38,8 @@ Status: ✅ met and evidenced · ⚠️ implemented but unverified, or never exe
 
 | ID | Type | Scenario | Expected reaction | Status |
 | --- | --- | --- | --- | --- |
-| QS-X-01 | U | The user interface needs persons | It asks `IPersonProvider`, never the SWAPI | ✅ `Ui.csproj` has no reference to `Data.Swapi`; the compiler holds it ([AD-12](09-architecture-decisions.md#ad-12--projects-are-layered-by-direction-of-dependency)) |
-| QS-X-02 | C | A developer replaces the SWAPI by a database | Only the data project changes | ❌ `App.csproj` and `Test.csproj` reference `Data.Swapi` as well, and discovery needs the assembly in the output folder (`R-13`, [AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)). Never carried out. |
+| QS-X-01 | U | The user interface needs persons | It asks `IPersonProvider`, never the SWAPI | ✅ `View.csproj` and `Mvvm.csproj` have no reference to `Data.Swapi`; the compiler holds it ([AD-17](09-architecture-decisions.md#ad-17--the-application-consists-of-app-core-mvvm-and-view)) |
+| QS-X-02 | C | A developer replaces the SWAPI by a database | Only the data project changes | ❌ `App.csproj` and `Data.Swapi.Test.csproj` reference `Data.Swapi` as well, and discovery needs the assembly in the output folder (`R-13`, [AD-14](09-architecture-decisions.md#ad-14--mef-finds-its-parts-by-the-prefix-tprog-in-the-application-folder)). Never carried out. |
 
 ### Testability (T)
 
@@ -77,13 +77,13 @@ There is no scenario about response time or data size: nothing in the repository
 
 ## 10.3 Actual Test Coverage
 
-The suite is `TProg.StarWarsDan.Test` (NUnit, NSubstitute), organised by project under test: `App/`, `Data/`,
-`Domain/` and `Ui/`.
+The suite consists of three projects (NUnit, NSubstitute): `TProg.StarWarsDan.Mvvm.Test` for `Mvvm` and `Core`,
+`TProg.StarWarsDan.Data.Swapi.Test` for `Data.Swapi`, and `TProg.StarWarsDan.Test` for the views.
 
 | Area | Tested by | What is checked |
 | --- | --- | --- |
 | `Person` | `PersonTests` | Reading the birth year: with and without `BBY`, point and comma, texts that are no number |
-| `SwapiPersonProvider` | `SwapiPersonProviderTests` | Conversion of one JSON person; the constructor does not load; `LoadAsync` sets `Persons` and raises `PersonsChanged` once |
+| `SwapiPersonProvider` | `SwapiPersonProviderTests` | Conversion of one JSON person; height and mass with decimals and thousands, with German and English regional settings; missing and unreadable values count as 0; the constructor does not load; `LoadAsync` sets `Persons` and raises `PersonsChanged` once |
 | `PersonListViewModel` | `PersonListViewModelTests` | Property round trips; the average height, the average birth year with `BBY`, decimals, `unknown`, missing and unreadable values; "OK" with an unreadable birth year; the ratio `1:2`; `LoadAsync` goes through the provider |
 | `EditPersonDialogViewModel` | `EditPersonDialogViewModelTests` | The dialog title "Person bearbeiten"; change notification of the three properties; `EditedPerson` copies the values |
 | `MainScreenViewModel` | `MainScreenViewModelTests` | The injected view model is returned; `Dispose` and `LoadAsync` are forwarded |

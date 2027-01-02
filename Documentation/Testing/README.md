@@ -26,8 +26,8 @@ carries none.
 
 | Level | State |
 | --- | --- |
-| Unit tests of the domain, view models and data access | in place — `TProg.StarWarsDan.Test`, NUnit with NSubstitute |
-| Tests of the views in a shown window | in place for the keyboard focus and the gender in the dialog — the same project, with `TProg.Framework.Testing` |
+| Unit tests of the domain types, view models and data access | in place — `TProg.StarWarsDan.Mvvm.Test` and `TProg.StarWarsDan.Data.Swapi.Test`, NUnit with NSubstitute, without WPF |
+| Tests of the views in a shown window | in place for the keyboard focus and the gender in the dialog — `TProg.StarWarsDan.Test`, with `TProg.Framework.Testing` |
 | Scenarios through the view model | not present |
 | Scenarios at the user interface | not present |
 
@@ -35,10 +35,12 @@ carries none.
 
 | What | Where |
 | --- | --- |
-| The test project | `TProg.StarWarsDan.Test`, a folder per project under test: `App/`, `Data/`, `Domain/`, `Ui/` |
-| Access to `internal` types | `InternalsVisibleToAttribute` in `App`, `Ui` and `Data.Swapi` |
+| Tests of `Mvvm` and `Core` | `TProg.StarWarsDan.Mvvm.Test`, a folder per project under test: `Mvvm/`, `Core/` |
+| Tests of `Data.Swapi` | `TProg.StarWarsDan.Data.Swapi.Test` |
+| Tests of the views | `TProg.StarWarsDan.Test`, in `View/`; the only test project that needs Windows |
+| Access to `internal` types | `InternalsVisibleToAttribute` in `Mvvm` and `Data.Swapi` |
 | Test doubles | NSubstitute doubles for `ISwapiClient`, `IPersonProvider`, `IDialogService`, `IPersonListViewModel` |
-| The WPF application of the view tests | `AssemblyWide` in the root namespace, an empty class derived from `TestApplicationSetUp` |
+| The WPF application of the view tests | `AssemblyWide` in the root namespace of `TProg.StarWarsDan.Test`, an empty class derived from `TestApplicationSetUp` |
 | The windows of the view tests | `MainWindow` and `DialogWindow` of the framework around the view, as in the running application |
 
 `TestApplication.LoadStyles` takes styles and views only from assemblies that are already loaded. A view test
@@ -62,12 +64,13 @@ Per feature file, not per scenario; no tool checks it.
 | Feature file | Covered by | What is checked |
 | --- | --- | --- |
 | [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (key figures, tab key) | `PersonListViewModelTests`, `PersonTests`, `MainScreenViewTests` | The tab key stops only where the focus is visible (LIS-15). Average height; average birth year without `BBY`, with decimals, with `unknown`, missing and unreadable values; the ratio `1:2` |
+| [`personenliste-und-kennzahlen.feature`](../Requirements/EndUser/personenliste-und-kennzahlen.feature) (height and mass) | `SwapiPersonProviderTests` | Height and mass are read as the source writes them, with German and English regional settings (LIS-16); a value that is no number counts as 0 |
 | [`person-bearbeiten.feature`](../Requirements/EndUser/person-bearbeiten.feature) (partly) | `EditPersonDialogViewModelTests`, `PersonListViewModelTests`, `EditPersonDialogViewTests` | The gender is readable (BEA-13); the tab key stops only where the focus is visible (BEA-14). The dialog title, the values copied from the person; "OK" with a birth year that is not a number |
 | [`start-und-laden.feature`](../Requirements/EndUser/start-und-laden.feature) (partly) | `SwapiPersonProviderTests`, `PersonListViewModelTests`, `MainScreenViewModelTests` | Conversion of a person, loading through the provider, the forwarded load |
 
 ## 6. Not Covered by a Test
 
-Everything below has no test, as the folder shows:
+Everything below has no test, as the test projects show:
 
 * Start-up order, every error path, exit codes, shutdown — `fehler-und-beenden.feature` completely, and the
   start part of `start-und-laden.feature`

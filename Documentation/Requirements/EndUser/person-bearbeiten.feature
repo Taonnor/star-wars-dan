@@ -74,7 +74,7 @@ Funktionalität: Eine Person bearbeiten
     Wenn ich den Dialog derselben Person erneut öffne, ohne zwischendurch eine andere Person auszuwählen
     Dann zeigt der Dialog meine getippten Werte
     Und die Person hat diese Werte nicht
-    # Bekannte Einschränkung: Aus dem Code abgeleitet, am Bildschirm nicht geprüft. Der Dialog lädt seine Werte nur, wenn sich die Auswahl ändert.
+    # Bekannte Einschränkung: Am 2027-01-01 am Bildschirm bestätigt. Der Dialog lädt seine Werte nur, wenn sich die Auswahl ändert.
     # Siehe Architekturkapitel 11, R-04.
 
   @BEA-10

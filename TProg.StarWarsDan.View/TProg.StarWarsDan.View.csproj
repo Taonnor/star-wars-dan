@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(TProgDotNetVersion)-windows</TargetFramework>
+    <RootNamespace>TProg.StarWarsDan</RootNamespace>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TProg.Framework.Mvvm" Version="5.0.0" />
+    <PackageReference Include="TProg.Framework.Style" Version="5.0.0" />
+    <PackageReference Include="TProg.Framework.Wpf" Version="7.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TProg.StarWarsDan.Mvvm\TProg.StarWarsDan.Mvvm.csproj" />
+  </ItemGroup>
+
+</Project>

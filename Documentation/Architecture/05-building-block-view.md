@@ -6,42 +6,45 @@
 graph TB
     subgraph app["App (WinExe, composition root)"]
         boot["StarWarsDanBootstrapper"]
-        main["MainScreenViewModel + View"]
     end
-    ui["Ui<br/>PersonListViewModel,<br/>EditPersonDialogViewModel, views"]
+    view["View<br/>the three views"]
+    mvvm["Mvvm<br/>the three view models"]
+    core["Core<br/>IPersonProvider, Person, Gender"]
     swapi["Data.Swapi<br/>SwapiPersonProvider, SwapiClient"]
-    dapi["Data.Api<br/>IPersonProvider"]
-    dom["Domain<br/>Person, Gender"]
-    test["Test"]
+    vtest["Test"]
+    mtest["Mvvm.Test"]
+    stest["Data.Swapi.Test"]
     fw["TProg.Framework.*<br/>(packages)"]
 
-    app --> ui
+    app --> view
     app --> swapi
-    app --> dapi
-    ui --> dapi
-    ui --> dom
-    swapi --> dapi
-    dapi --> dom
-    test --> app
-    test --> ui
-    test --> swapi
+    view --> mvvm
+    mvvm --> core
+    swapi --> core
+    vtest --> view
+    mtest --> mvvm
+    stest --> swapi
     app -.-> fw
-    ui -.-> fw
+    view -.-> fw
+    mvvm -.-> fw
 ```
 
 | Project | Responsibility | Visibility |
 | --- | --- | --- |
-| `TProg.StarWarsDan.App` | Start point and composition root: `App`, `StarWarsDanBootstrapper`, `MainScreenViewModel` and its view | Bootstrapper and view model `internal` |
-| `TProg.StarWarsDan.Ui` | The person list and the edit dialog: view models and views | `IPersonListViewModel` is public (`Api/`), the view models are `internal` |
-| `TProg.StarWarsDan.Domain` | `Person` and `Gender` | public |
-| `TProg.StarWarsDan.Data.Api` | `IPersonProvider`: the persons, a `PersonsChanged` event and `LoadAsync` | public |
+| `TProg.StarWarsDan.App` | Start point and composition root: `App` and `StarWarsDanBootstrapper` | Bootstrapper `internal` |
+| `TProg.StarWarsDan.View` | The views of the main screen, the person list and the edit dialog | public |
+| `TProg.StarWarsDan.Mvvm` | The view models of these three views | `IPersonListViewModel` is public (`Api/`), the view models are `internal` |
+| `TProg.StarWarsDan.Core` | `IPersonProvider` (the persons, a `PersonsChanged` event and `LoadAsync`), `Person` and `Gender` | public (`Api/`) |
 | `TProg.StarWarsDan.Data.Swapi` | The SWAPI connection: `SwapiPersonProvider`, `SwapiClient`, the JSON types | `ISwapiClient` is public (`Api/`), the rest `internal` |
-| `TProg.StarWarsDan.Test` | NUnit tests of the domain, view models, views and data access; `TProg.Framework.Testing` provides the WPF application for the views | `IsTestProject` is set explicitly |
+| `TProg.StarWarsDan.Mvvm.Test` | NUnit tests of `Mvvm` and `Core`, without WPF | `IsTestProject` is set explicitly |
+| `TProg.StarWarsDan.Data.Swapi.Test` | NUnit tests of the SWAPI connection, without WPF | `IsTestProject` is set explicitly |
+| `TProg.StarWarsDan.Test` | NUnit tests of the views; `TProg.Framework.Testing` provides the WPF application for them | `IsTestProject` is set explicitly |
 
 **Why this structure.** The layering exists for goal 1, the exchangeable source: everything that
-knows the SWAPI is in `Data.Swapi`, everything the user interface needs of data is in `Data.Api` and
-`Domain`. That `App` and `Test` reference `Data.Swapi` directly is the price of MEF discovery and of
-testing the provider (`R-13`).
+knows the SWAPI is in `Data.Swapi`, everything the user interface needs of data is in `Core`. That `App` and `Data.Swapi.Test` reference
+`Data.Swapi` directly is the price of MEF discovery and of testing the provider (`R-13`). The split into
+`View`, `Mvvm` and `Core` is the one the framework sets for every application
+([AD-17](09-architecture-decisions.md#ad-17--the-application-consists-of-app-core-mvvm-and-view)).
 
 ## 5.2 App
 
@@ -49,19 +52,19 @@ testing the provider (`R-13`).
 | --- | --- |
 | `App` | The WPF application. Creates the `ErrorReporter` in its constructor, so that it listens during the whole start-up, and builds the bootstrapper in `OnStartup`, so that only exceptions of the running application reach the reporter. `OnExit` stops the bootstrapper and disposes the reporter. |
 | `StarWarsDanBootstrapper` | Derives from `BootstrapperBase` and builds a `MefContainer`. `OnStarted` shows the splash screen, creates the application resources, hands the dialog service to the reporter, resolves `MainScreenViewModel`, shows the main window and loads. `OnStopped` detaches and disposes. |
-| `MainScreenViewModel` | Entry point of the MEF chain; holds the `IPersonListViewModel` and forwards `LoadAsync`. |
-| `MainScreenView` | Shows the person list view model through a `ContentControl`; sets a minimum size. |
 
-## 5.3 Ui
+## 5.3 Mvvm, View
 
 | Type | Role |
 | --- | --- |
+| `MainScreenViewModel` | Entry point of the MEF chain; holds the `IPersonListViewModel` and forwards `LoadAsync`. |
 | `PersonListViewModel` | Exported as `IPersonListViewModel`. Holds the copied person list, the selection and the three key figures; opens the edit dialog through a `ShowModalDialogUiCommand`; applies the result. |
 | `EditPersonDialogViewModel` | Derives from `DialogViewModelBase` with the title "Person bearbeiten"; holds height, birth year and gender of the person being edited. |
+| `MainScreenView` | Shows the person list view model through a `ContentControl`; sets a minimum size. |
 | `PersonListView` | List and header with the key figures; the list takes its look from the framework ([AD-15](09-architecture-decisions.md#ad-15--the-list-takes-its-look-from-the-framework)); the double click reaches the command through behaviors. |
 | `EditPersonDialogView` | The dialog content; shows the gender as "weiblich" / "männlich". |
 
-## 5.4 Domain, Data.Api, Data.Swapi
+## 5.4 Core, Data.Swapi
 
 | Type | Role |
 | --- | --- |
