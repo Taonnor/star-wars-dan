@@ -59,9 +59,11 @@ holds the old values. Derived from the code and confirmed at the window on 2027-
 
 **Location:** `TProg.StarWarsDan.Data.Swapi/SwapiPersonProvider.cs` — `ReadNumber`
 
-A value such as `unknown` becomes 0, and the height then enters the average height. Until 2027-01-01 both were also read by the
-regional settings of the computer ([#52](https://github.com/Taonnor/star-wars-dan/issues/52)): with German settings
-`172.5` became 1725.
+**Half resolved.** Until 2027-01-01 both were also read by the regional settings of the computer
+([#52](https://github.com/Taonnor/star-wars-dan/issues/52)): with German settings `172.5` became 1725. They are now read
+independently of them.
+
+**Still open:** A value such as `unknown` becomes 0, and the height then enters the average height.
 
 **Remedy:** Carry "unknown" as `double?` instead of 0.
 
@@ -165,7 +167,7 @@ untrue without a test turning red. See the [test concept](../Testing/README.md).
 
 ### R-17 🟡 A test of the tab key failed once for an unknown reason
 
-**Location:** `TProg.StarWarsDan.Test/View/Views/EditPersonDialogViewTests.cs` — `TestTabKeyShowsFocusEverywhere`
+**Location:** `TProg.StarWarsDan.Test/View/Views/EditPersonDialogViewTests.cs` — the test of the tab key
 
 On 2027-01-01 the test failed once with "The keyboard focus got lost on the tour with the tab key. Stops so far:
 System.Windows.Controls.Button"; the 20 runs after that were green

@@ -398,15 +398,16 @@ side — rejected: two ways to write the same test.
 
 **Status:** in effect since 2027-01-01 (decision of the maintainer, [#41](https://github.com/Taonnor/star-wars-dan/issues/41)); supersedes [AD-12](#ad-12--projects-are-layered-by-direction-of-dependency) · **Affects:** the solution · **Follows from:** [PB-01](../Product/gruende.md#pb-01-workshop-beispiel)
 
-**Context.** The view models were in `App` and `Ui`, next to their views and in projects that target Windows. Nothing
-kept a view model from using WPF, and its tests needed Windows. The framework has since set one structure for every
+**Context.** The view models were in `App` and `Ui`, next to their views and in projects that target Windows. The
+compiler did not keep a view model from using WPF; the analyzers reported only its threading types, and its tests needed
+Windows. The framework has since set one structure for every
 application (AD-62 of `tprog-framework`), and an example application should show it.
 
 **Decision.** `App` references `View`, `View` references `Mvvm`, `Mvvm` references `Core`; `Core` references nothing. `Core`
 takes over `Domain` and `Data.Api`, `Mvvm` the view models and `View` the views of `App` and `Ui`. `Data.Swapi` stays a
 project of its own, because the source is meant to be exchangeable
-([AD-01](#ad-01--data-access-sits-behind-ipersonprovider)); it references `Core`, and `App` references it. These four
-projects share the root namespace `TProg.StarWarsDan`. `Mvvm` and `Data.Swapi` each have a test project without WPF;
+([AD-01](#ad-01--data-access-sits-behind-ipersonprovider)); it references `Core`, and `App` references it. `App`, `Core`,
+`Mvvm` and `View` share the root namespace `TProg.StarWarsDan`. `Mvvm` and `Data.Swapi` each have a test project without WPF;
 `Test` holds the tests of the views.
 
 **Consequences.**
@@ -419,7 +420,7 @@ projects share the root namespace `TProg.StarWarsDan`. `Mvvm` and `Data.Swapi` e
 * The view models stay `internal`. `Mvvm` opens them to `App`, which starts the chain with `MainScreenViewModel`, and to
   the tests.
 * Whoever exchanges the source exchanges `Data.Swapi` and its test project and leaves the other tests alone.
-* The list of test packages is repeated in three project files.
+* The list of test packages is repeated in the project file of every test project.
 
 **Alternatives considered.** Leaving the structure as it was — rejected: the example would show something else than the
 framework asks for. Moving `Data.Swapi` into `Core` — rejected: the seam the README names would be gone. One test project

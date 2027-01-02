@@ -70,7 +70,7 @@ Per feature file, not per scenario; no tool checks it.
 
 ## 6. Not Covered by a Test
 
-Everything below has no test, as the folder shows:
+Everything below has no test, as the test projects show:
 
 * Start-up order, every error path, exit codes, shutdown — `fehler-und-beenden.feature` completely, and the
   start part of `start-und-laden.feature`
