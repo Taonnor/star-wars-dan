@@ -18,6 +18,10 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
       <_Parameter1>TProg.StarWarsDan.Data.Swapi.Test</_Parameter1>
     </AssemblyAttribute>
+    <!-- NSubstitute creates the double of the internal interface ISwapiClient in this assembly. -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>
