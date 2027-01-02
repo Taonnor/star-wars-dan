@@ -168,14 +168,18 @@ untrue without a test turning red. See the [test concept](../Testing/README.md).
 
 **Remedy:** A project of its own, as a separate undertaking.
 
-### R-17 🟡 A test of the tab key failed once for an unknown reason
+### R-17 🟡 The tests of the tab key failed twice for an unknown reason
 
-**Location:** `TProg.StarWarsDan.Test/View/Views/EditPersonDialogViewTests.cs` — the test of the tab key
+**Location:** `TProg.StarWarsDan.Test/View/Views/EditPersonDialogViewTests.cs` and `MainScreenViewTests.cs` — the tests of the tab key
 
 On 2027-01-01 the test failed once with "The keyboard focus got lost on the tour with the tab key. Stops so far:
 System.Windows.Controls.Button"; the 20 runs after that were green
 ([#52](https://github.com/Taonnor/star-wars-dan/issues/52)). The cause is open. Supposed, not proven: the window of
 another program came to the front during the tour and took the keyboard focus.
+
+On 2027-01-02 the test of the main screen failed once: the tour stopped at both entries of the list instead of one. Right after
+the run an error window of another program was in front. Eight repetitions were green, and so were eight of the state before
+the list was bound to `PersonComponent`. This cause is open as well.
 
 **Remedy:** When it happens again, record the message and the active window before repeating the run. In the nightly run a
 red test opens an issue by itself.
