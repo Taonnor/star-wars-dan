@@ -206,9 +206,13 @@ reports. It is a review, not a gate: it blocks nothing.
 
 **Consequences.**
 
-* A late finding becomes an issue.
+* A late finding becomes an issue, as long as the workflow is active. In a public repository GitHub disables
+  scheduled workflows, the nightly run included, after 60 days without activity. From then on the review reports
+  nothing until someone enables it again (`gh workflow enable`); that an ordinary commit brings it back is not
+  documented.
 * The file is a copy of a template and must not change here.
-* Only this job holds write permission for issues.
+* The job may write issues and nothing else. It is not the only one: the nightly run may as well, to report a red
+  night.
 
 **Alternatives considered.** A blocking check in the CI, rejected because it sees a vulnerability only
 at a push.

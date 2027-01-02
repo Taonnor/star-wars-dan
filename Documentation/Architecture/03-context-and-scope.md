@@ -3,7 +3,7 @@
 ## 3.1 Business Context
 
 ```mermaid
-graph LR
+graph TB
     user["User"]
     app["star-wars-dan"]
     swapi["SWAPI<br/>(swapi.dev)"]

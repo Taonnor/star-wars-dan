@@ -4,9 +4,7 @@
 
 ```mermaid
 graph TB
-    subgraph app["App (WinExe, composition root)"]
-        boot["StarWarsDanBootstrapper"]
-    end
+    app["App (WinExe, composition root)<br/>StarWarsDanBootstrapper"]
     view["View<br/>the three views"]
     mvvm["Mvvm<br/>the three view models, PersonComponent"]
     core["Core<br/>IPersonProvider, Person, Gender, PersonKeyFigures"]
@@ -24,16 +22,14 @@ graph TB
     vtest --> view
     mtest --> mvvm
     stest --> swapi
-    app -.-> fw
-    view -.-> fw
     mvvm -.-> fw
 ```
 
 | Project | Responsibility | Visibility |
 | --- | --- | --- |
-| `TProg.StarWarsDan.App` | Start point and composition root: `App` and `StarWarsDanBootstrapper` | Bootstrapper `internal` |
-| `TProg.StarWarsDan.View` | The views of the main screen, the person list and the edit dialog | public |
-| `TProg.StarWarsDan.Mvvm` | The view models of these three views and the component for an entry of the list | `IPersonListViewModel` is public (`Api/`), everything else is `internal` |
+| `TProg.StarWarsDan.App` | Start point and composition root: `App` and `StarWarsDanBootstrapper`; references the framework packages Core, Mvvm, Style and Wpf directly | Bootstrapper `internal` |
+| `TProg.StarWarsDan.View` | The views of the main screen, the person list and the edit dialog; references the framework packages Mvvm, Style and Wpf directly | public |
+| `TProg.StarWarsDan.Mvvm` | The view models of these three views and the component for an entry of the list; of the framework's runtime packages it references only Core and Mvvm, no WPF | `IPersonListViewModel` is public (`Api/`), everything else is `internal` |
 | `TProg.StarWarsDan.Core` | `IPersonProvider` (the persons, a `PersonsChanged` event and `LoadAsync`), `Person` and `Gender`; the calculation of the key figures | public: the contract in `Api/`, `PersonKeyFigures` in `KeyFigures/` |
 | `TProg.StarWarsDan.Data.Swapi` | The SWAPI connection: `SwapiPersonProvider`, `SwapiClient`, the JSON types | `internal` |
 | `TProg.StarWarsDan.Mvvm.Test` | NUnit tests of `Mvvm` and `Core`, without WPF | `IsTestProject` is set explicitly |

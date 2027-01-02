@@ -65,7 +65,7 @@ Status: ✅ met and evidenced · ⚠️ implemented but unverified, or never exe
 | QS-E-01 | C | A change introduces a warning | The build fails | ✅ `TreatWarningsAsErrors` in `Directory.Build.props` (CV-02) |
 | QS-E-02 | C | A test project is left out of the solution | The CI fails | ✅ the check step of the workflow (OC-03) |
 | QS-E-03 | C | A run executes no test | The CI fails | ✅ `TreatNoTestsAsError` (OC-03) |
-| QS-E-04 | C | A package gets a known vulnerability | An issue appears within a week | ⚠️ implemented in the weekly review (OC-04); whether it has ever reported a finding is not determined |
+| QS-E-04 | C | A package gets a known vulnerability | An issue appears within a week, as long as the workflow is active ([AD-09](09-architecture-decisions.md#ad-09--a-weekly-review-reports-vulnerable-packages)) | ⚠️ implemented in the weekly review (OC-04); whether it has ever reported a finding is not determined |
 
 ### Portability (P)
 
